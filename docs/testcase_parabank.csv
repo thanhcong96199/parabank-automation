@@ -2,23 +2,23 @@ ID,Module,Title,Precondition,Steps,Test Data,Actual Result,Expected Result,Bug/N
 TC01,Login,Đăng nhập thành công,Đã có tài khoản,"1. Mở trang chủ 
 2. Nhập username/password 
 3. Bấm Log In",john/demo,Vào trang Accounts Overview,Vào trang Accounts Overview,,High,Positive,Yes
-TC03,Login,Login - Điền sai username,Đã có tài khoản,"1. Mở trang chủ
+TC02,Login,Login - Điền sai username,Đã có tài khoản,"1. Mở trang chủ
 2. Nhập username/password
 3. Bấm Log In",john1213/demo,The username and password could not be verified.,The username and password could not be verified.,,Medium,Negative,Yes
-TC04,Login,Login - điền sai password,Đã có tài khoản,"1. Mở trang chủ
+TC03,Login,Login - điền sai password,Đã có tài khoản,"1. Mở trang chủ
 2. Nhập username/password
 3. Bấm Log In",john/demo432434,The username and password could not be verified.,The username and password could not be verified.,,Medium,Negative,Yes
-TC05,Login,Login - để trống username/password,,"1. Mở trang chủ
+TC04,Login,Login - để trống username/password,,"1. Mở trang chủ
 2. Bỏ trống username/password
 3. Bấm Log In",,Please enter a username and password.,Please enter a username and password.,,Medium,Negative,Yes
-TC06,Open New Account,Đã đăng nhập,Đã có tài khoản,"1. Mở trang Open New Account
+TC05,Open New Account,Đã đăng nhập,Đã có tài khoản,"1. Mở trang Open New Account
 2. Chọn loại account muốn mở
 3. Chọn account chuyển tiền vào tài khoản mới
 4. Click vào button OPEN NEW ACCOUNT",CHECKING/13344,"Account Opened!
 Congratulations, your account is now open.
 
 Your new account number: ${tài khoản mới vừa tạo}",Hiện Account Opened! và một số tài khoản mới,,Medium,Positive,Yes
-TC07,Open New Account,Kiểm tra list account trong option account transfer,Đã đăng nhập ,"1. Mở trang Open New Account
+TC06,Open New Account,Kiểm tra list account trong option account transfer,Đã đăng nhập ,"1. Mở trang Open New Account
 2. Chọn loại account muốn mở
 3. Chọn account chuyển tiền vào tài khoản mới
 4. Click vào button OPEN NEW ACCOUNT
@@ -26,7 +26,7 @@ TC07,Open New Account,Kiểm tra list account trong option account transfer,Đã
 6. Quay lại trang open new account
 7. Click vào option account transfer thấy xuất hiện account vừa tạo","CHECKING/13344
 ",Hiện account mới mở thành công trong list option,Hiện account mới mở thành công trong list option,,Medium,Positive,Yes
-TC08,Open New Account,Kiểm tra chuyển tiền trong open new account,"- Đã đăng nhập 
+TC07,Open New Account,Kiểm tra chuyển tiền trong open new account,"- Đã đăng nhập 
 - Có 1 tài khoản số dư = 0","
 1. Mở open new account
 2. Chọn loại account muốn mở
@@ -36,9 +36,9 @@ TC08,Open New Account,Kiểm tra chuyển tiền trong open new account,"- Đã 
 Congratulations, your account is now open.
 
 Your new account number: ${tài khoản vừa tạo thành công}",Không tạo được account vì không đủ số dư,Bug: open new account vẫn thành công khi tài khoản không đủ số dư,Medium,Negative,Yes
-TC09,Open New Account,Kiểm tra account đã xuất hiện trong list account overivew chưa,- Đã tạo thành công 1 account,"1. Mở trang accounts overview
+TC08,Open New Account,Kiểm tra account đã xuất hiện trong list account overivew chưa,- Đã tạo thành công 1 account,"1. Mở trang accounts overview
 2. Tìm accountId vừa tạo thành công",,Account mới xuất hiện trong Accounts Overview,Account mới xuất hiện trong Accounts Overview,,High,Positive,Yes
-TC10,Transfer funds,Chuyển tiền thành công,"Đã đăng nhập 
+TC09,Transfer funds,Chuyển tiền thành công,"Đã đăng nhập 
 Tài khoản nguồn phải đủ số dư","1. Mở trang transfer funds
 2. Điền giá trị amount hợp lệ
 3. Chọn tài fromAccount
@@ -52,7 +52,7 @@ See Account Activity for more details.","Transfer Complete!
 ${amount} has been transferred from account ${fromAccount}to account ${toAccount}.
 
 See Account Activity for more details.",,High,Positive,Yes
-TC11,Transfer funds,Chuyển tiền với amount âm,Đã đăng nhập ,"1. Mở trang transfer funds
+TC10,Transfer funds,Chuyển tiền với amount âm,Đã đăng nhập ,"1. Mở trang transfer funds
 2. Điền giá trị amount không hợp lệ ( số âm)
 3. Chọn tài fromAccount
 4. Chọn toAccount khác fromAccount
@@ -62,7 +62,7 @@ toAccount: 17562","Transfer Complete!
 ${amount} has been transferred from account ${fromAccount}to account ${toAccount}.
 
 See Account Activity for more details.",Không chuyển tiền; hiện thông báo lỗi; số dư 2 tài khoản không đổi,Bug: transfer funds vẫn thành công khi amount nhỏ hơn 0,Medium,Negative,Yes
-TC12,Transfer funds,Chuyển tiền với amount để trống,Đã đăng nhập ,"1. Mở trang transfer funds
+TC11,Transfer funds,Chuyển tiền với amount để trống,Đã đăng nhập ,"1. Mở trang transfer funds
 2. Không nhập amount
 3. Chọn tài fromAccount
 4. Chọn toAccount khác fromAccount
@@ -72,21 +72,21 @@ Error!
 An internal error has occurred and has been logged.","Thống báo lỗi:
 Error!
 An internal error has occurred and has been logged.",,Medium,Negative,Yes
-TC13,Transfer funds,Chuyển tiền với amount là chữ số,Đã đăng nhập ,"1. Mở trang transfer funds
+TC12,Transfer funds,Chuyển tiền với amount là chữ số,Đã đăng nhập ,"1. Mở trang transfer funds
 2. Điền giá trị amount không hợp lệ ( chữ số)
 3. Chọn tài fromAccount
 4. Chọn toAccount khác fromAccount
 5. Click vào button Transfer","amount: abcd
 fromAccount: 13344
 toAccount: 17562",Thành công,Không chuyển tiền; hiện thông báo lỗi; số dư 2 tài khoản không đổi,Bug: transfer funds vẫn thành công khi sai định dạng amount,Medium,Negative,Yes
-TC14,Transfer funds,"Chuyển tiền với fromAccount, toAccount trùng nhau",Đã đăng nhập ,"1. Mở trang transfer funds
+TC13,Transfer funds,"Chuyển tiền với fromAccount, toAccount trùng nhau",Đã đăng nhập ,"1. Mở trang transfer funds
 2. Điền giá trị amount hợp lệ 
 3. Chọn tài fromAccount
 4. Chọn toAccount giống fromAccount
 5. Click vào button Transfer","amount: 12000
 fromAccount: 13344
 toAccount: 13344",Thành công,Không chuyển tiền; hiện thông báo lỗi; số dư 2 tài khoản không đổi,Bug: transfer funds vẫn thành công khi tài khoản nguồn giống tài khoản đích,Medium,Negative,Yes
-TC15,Transfer funds,Chuyển tiền với amount lớn hơn số dư của tài khoản nguồn,Tài khoản nguồn không đủ số dư,"1. Mở trang transfer funds
+TC14,Transfer funds,Chuyển tiền với amount lớn hơn số dư của tài khoản nguồn,Tài khoản nguồn không đủ số dư,"1. Mở trang transfer funds
 2. Nhập amount lớn hơn số dư
 3. Chọn tài fromAccount
 4. Chọn toAccount khác fromAccount
@@ -94,9 +94,9 @@ TC15,Transfer funds,Chuyển tiền với amount lớn hơn số dư của tài 
 fromAccount: 13344
 toAccount: 17562",Thành công,"Không chuyển tiền; hiện thông báo lỗi; số dư 2 tài khoản không đổi
 ",Bug: transfer funds vẫn thành công khi tài khoản không đủ số dư.,Medium,Negative,Yes
-TC16,Transfer funds,Kiểm tra số dư thay đổi trong account overview,Đã transfer funds thành công và có mã giao dịch,"1. Mở trang Account Overview
+TC15,Transfer funds,Kiểm tra số dư thay đổi trong account overview,Đã transfer funds thành công và có mã giao dịch,"1. Mở trang Account Overview
 2. Check số balance và available amount",,"Số dư tài khoản nguồn giảm đúng = amount, tài khoản đích tăng đúng = amount","Số dư tài khoản nguồn giảm đúng = amount, tài khoản đích tăng đúng = amount",,High,Positive,Yes
-TC17,Bill Payment Service,"Bill pay bỏ trống tất cả các field: payment name, address, city, state, zip code, phone, account, verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
+TC16,Bill Payment Service,"Bill pay bỏ trống tất cả các field: payment name, address, city, state, zip code, phone, account, verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Click nút Send Payment",,"Payee name is required.
 Address is required.
 City is required.
@@ -114,7 +114,7 @@ Phone number is required.
 Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC18,Bill Payment Service,"Bill pay - Bỏ trống field Address, city, state, zip code, phone, account
+TC17,Bill Payment Service,"Bill pay - Bỏ trống field Address, city, state, zip code, phone, account
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name
 3. Bỏ trống tất cả các trường còn lại: Address, city, statue, zip code, phone, account
@@ -136,7 +136,7 @@ Phone number is required.
 Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC19,Bill Payment Service,"Bill pay - Bỏ trống field city, state, zip code, phone, account
+TC18,Bill Payment Service,"Bill pay - Bỏ trống field city, state, zip code, phone, account
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address
 3. Bỏ trống tất cả các trường còn lại: city, state, zip code, phone, account
@@ -164,7 +164,7 @@ Phone number is required.
 Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC20,Bill Payment Service,"Bill pay - Bỏ trống field state, zip code, phone, account
+TC19,Bill Payment Service,"Bill pay - Bỏ trống field state, zip code, phone, account
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city
 3. Bỏ trống tất cả các trường còn lại: state, zip code, phone, account
@@ -189,7 +189,7 @@ Phone number is required
 Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC21,Bill Payment Service,"Bill pay - Bỏ trống field zip code, phone, account
+TC20,Bill Payment Service,"Bill pay - Bỏ trống field zip code, phone, account
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state
 3. Bỏ trống tất cả các trường còn lại: zip code, phone, account
@@ -212,7 +212,7 @@ Phone number is required
 Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC22,Bill Payment Service,"Bill pay - Bỏ trống field phone, account
+TC21,Bill Payment Service,"Bill pay - Bỏ trống field phone, account
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code
 3. Bỏ trống tất cả các trường còn lại: phone, account
@@ -233,7 +233,7 @@ The amount cannot be empty.","Phone number is required.
 Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC23,Bill Payment Service,"Bill pay - Bỏ trống field account
+TC22,Bill Payment Service,"Bill pay - Bỏ trống field account
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code, phone
 3. Bỏ trống tất cả các trường còn lại: account, verify account, amount
@@ -251,7 +251,7 @@ Account number is required.
 The amount cannot be empty.","Account number is required.
 Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC24,Bill Payment Service,"Bill pay - Bỏ trống field 
+TC23,Bill Payment Service,"Bill pay - Bỏ trống field 
 verify account, amount",Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code, phone, account
 3. Bỏ trống tất cả các trường còn lại:
@@ -268,7 +268,7 @@ Amount:
 From account: 15231","Account number is required.
 The amount cannot be empty.","Account number is required.
 The amount cannot be empty.",,Medium,Negative,Yes
-TC25,Bill Payment Service,Bill pay - account khác với verify account,Đã đăng nhập ,"1. Mở trang Bill Payment Service
+TC24,Bill Payment Service,Bill pay - account khác với verify account,Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code, phone, account, amount
 3. Nhập verify account khác với verify account
 4. Click send payment","Payment Name: test
@@ -281,7 +281,7 @@ Account: 15231
 Verify Account: 17562
 Amount: 1000
 From account: 15231",The account numbers do not match.,The account numbers do not match.,,Medium,Negative,Yes
-TC26,Bill Payment Service,Tạo bill pay thành công,Đã đăng nhập ,"1. Mở trang Bill Payment Service
+TC25,Bill Payment Service,Tạo bill pay thành công,Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code, phone, account, verify account, amount
 3. Click send payment","Payment Name: test
 Address: Ha noi
@@ -293,7 +293,7 @@ Account: 17562
 Verify Account: 17562
 Amount: 2000
 From account: 15231",Thông báo thành công kèm trạng thái và mã giao dịch ,Thông báo thành công kèm trạng thái và mã giao dịch ,,High,Positive,Yes
-TC27,Bill Payment Service,Bill payment - Phone sai định dạng,Đã đăng nhập ,"1. Mở trang Bill Payment Service
+TC26,Bill Payment Service,Bill payment - Phone sai định dạng,Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Trường phone điền sai định dạng
 3. Điền thông tin field Payee Name, Address, city, state, zip code, phone, account, verify account, amount
 
@@ -307,7 +307,7 @@ Account: 17562
 Verify Account: 17562
 Amount: 2000
 From account: 15231",Thông báo thành công kèm trạng thái và mã giao dịch ,Không thực hiện thanh toán; hiện thông báo lỗi,Bug: Bill pay vẫn thành công khi phone number sai định dạng,Medium,Negative,Yes
-TC28,Bill Payment Service,Bill payment - amount âm,Đã đăng nhập ,"1. Mở trang Bill Payment Service
+TC27,Bill Payment Service,Bill payment - amount âm,Đã đăng nhập ,"1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code, phone, account, verify account, amount
 
 3. Click send payment","Payment Name: test
@@ -320,10 +320,10 @@ Account: 17562
 Verify Account: 17562
 Amount: -2000
 From account: 15231",Thông báo thành công kèm trạng thái và mã giao dịch ,Không thực hiện thanh toán; hiện thông báo lỗi,Bug: Bill pay vẫn thành công khi amount là số âm,Medium,Negative,Yes
-TC29,"Bill Payment Service
+TC28,"Bill Payment Service
 ",Kiểm tra số dư thay đổi trong account overview,Đã thanh toán bill thành công,"1. Mở trang Account Overview
 2. Check số balance và available amount",,Số dư From account giảm đúng = amount,Số dư From account giảm đúng = amount,,High,Positive,Yes
-TC30,Bill Payment Service,Bill payment - account không tồn tại trong hệ thống,"Đã đăng nhập 
+TC29,Bill Payment Service,Bill payment - account không tồn tại trong hệ thống,"Đã đăng nhập 
 account không tồn tại trong hệ thống","1. Mở trang Bill Payment Service
 2. Điền thông tin field Payee Name, Address, city, state, zip code, phone, account, verify account, amount
 với account và verify account không có trong hệ thống
@@ -337,7 +337,7 @@ Account: 17562123
 Verify Account: 17562123
 Amount: 2000
 From account: 15231",Thông báo thành công kèm trạng thái và mã giao dịch ,Không thực hiện thanh toán; hiện thông báo lỗi,Bug: Bill pay vẫn thành công khi account không tồn tại trong hệ thống ,High,Negative,Yes
-TC31,Request Loan,Request loan - Bỏ trống trường Loan Amount,Đã đăng nhập ,"1. Mở trang Request Loan
+TC30,Request Loan,Request loan - Bỏ trống trường Loan Amount,Đã đăng nhập ,"1. Mở trang Request Loan
 2. Bỏ trống trường Loan Amount
 3. Nhập Down payment hợp lệ
 4. Click button apply now",Down payment: 2000,"Thông báo lỗi:
@@ -345,7 +345,7 @@ Error!
 An internal error has occurred and has been logged.","Thông báo lỗi:
 Error!
 An internal error has occurred and has been logged.",,Medium,Negative,Yes
-TC32,Request Loan,Request loan - Bỏ trống trường Down payment,Đã đăng nhập ,"1. Mở trang Request Loan
+TC31,Request Loan,Request loan - Bỏ trống trường Down payment,Đã đăng nhập ,"1. Mở trang Request Loan
 2. Điền Loan Amount hợp lệ
 3. Bỏ trống  Down Payment 
 4. Click button apply now",Loan Amount: 2000,"Thông báo lỗi:
@@ -353,7 +353,7 @@ Error!
 An internal error has occurred and has been logged.","Thông báo lỗi:
 Error!
 An internal error has occurred and has been logged.",,Medium,Negative,Yes
-TC33,Request Loan,Request loan - Down payment có giá trị âm,Đã đăng nhập ,"1. Mở trang Request Loan
+TC32,Request Loan,Request loan - Down payment có giá trị âm,Đã đăng nhập ,"1. Mở trang Request Loan
 2. Nhập giá trị của Loan Amount với giá trị dương
 3. Nhập giá trị của  Down Payment với giá trị âm
 4. Click button apply now",Loan Amount/Down payment: 2000/ -2000,"Loan Request Processed
@@ -364,7 +364,7 @@ Status:	Approved
 Congratulations, your loan has been approved.
 
 Your new account number: ${tài khoản mới}",Không duyệt khoản vay; hiện thông báo lỗi,Bug: Request loan vẫn thành công khi Down payment âm,Medium,Negative,Yes
-TC34,Request Loan,Request loan - Account không đủ số dư,"Đã đăng nhập 
+TC33,Request Loan,Request loan - Account không đủ số dư,"Đã đăng nhập 
 Account không đủ số dư","1. Mở trang Request Loan
 2. Nhập giá trị của  Loan Amount với giá trị hợp lệ
 3. Nhập giá trị của  Down Payment với giá trị hợp lệ nhưng lớn hơn Loan Amount
@@ -377,7 +377,7 @@ Loan Provider:        Wealth Securities Dynamic Loans (WSDL)
 Date:        ${ngày tạo request}
 Status:        Denied
 We cannot grant a loan in that amount with your available funds.",,Medium,Negative,Yes
-TC35,Request Loan,Tạo request loan thành công,"Đã đăng nhập 
+TC34,Request Loan,Tạo request loan thành công,"Đã đăng nhập 
 - Tài khoản Loan Amount phải đủ tiền","1. Mở trang Request Loan
 2. Nhập giá trị của  Loan Amount với giá trị hợp lệ
 3. Nhập giá trị của  Down Payment với giá trị hợp lệ nhỏ hơn Loan Amount
@@ -396,9 +396,9 @@ Status:        Approved
 Congratulations, your loan has been approved.
 
 Your new account number: ${tài khoản mới}",,High,Positive,Yes
-TC36,Log out,Log out thành công,Đã đăng nhập ,"1. Click vào link log out
+TC35,Log out,Log out thành công,Đã đăng nhập ,"1. Click vào link log out
 ",,Log out thành công và redirect đến trang chủ kèm form login,Log out thành công và redirect đến trang chủ kèm form login,,High,Positive,Yes
-TC37,Register,Register - Bỏ trống tất cả các field trong form đăng ký,,"1. Mở trang register
+TC36,Register,Register - Bỏ trống tất cả các field trong form đăng ký,,"1. Mở trang register
 2. Click vào button register",,"First name is required.
 Last name is required.
 Address is required.
@@ -418,7 +418,7 @@ Social Security Number is required.
 Username is required.
 Password is required.
 Password confirmation is required.",,Medium,Negative,Yes
-TC38,Register,"Register - Bỏ trống tất cả các field username, password, confirm",,"1. Mở trang register
+TC37,Register,"Register - Bỏ trống tất cả các field username, password, confirm",,"1. Mở trang register
 2. Điền đầy đủ thông tin các trường first name, lastname, address, city, state, zip code, phone, SSN
 3. Bỏ trống username, password, confirm
 4. Click button register","First name: test
@@ -437,7 +437,7 @@ Password confirmation is required.","
 Username is required.
 Password is required.
 Password confirmation is required.",,Medium,Negative,Yes
-TC39,Register,Giá trị trường confirm không trùng khớp với password,,"1. Mở trang register
+TC38,Register,Giá trị trường confirm không trùng khớp với password,,"1. Mở trang register
 2. Điền đầy đủ thông tin các trường first name, lastname, address, city, state, zip code
 SSN, username, password, phone
 3. Điền confirm không match với password
@@ -454,7 +454,7 @@ password: test1234
 confirm: test123
 ",Passwords did not match.,"
 Passwords did not match.",,Medium,Negative,Yes
-TC40,Register,Register thành công,Chưa tồn tại tài khoản đang đăng ký trong hệ thống,"1. Mở trang register
+TC39,Register,Register thành công,Chưa tồn tại tài khoản đang đăng ký trong hệ thống,"1. Mở trang register
 2. Điền đầy đủ thông tin các trường first name, lastname, address, city, state, zip code, phone
 SSN, username, password
 3. Điền confirm match với password
@@ -472,7 +472,7 @@ confirm: test1234
 ""username: ngẫu nhiên"",","- Hiển thị thông báo thành công: Your account was created successfully. You are now logged in.
 - Vào trang đã đăng nhập có các mục menu Account Services","- Hiển thị thông báo thành công: Your account was created successfully. You are now logged in.
 - Vào trang đã đăng nhập có các mục menu Account Services",,High,Positive,Yes
-TC41,Register,Register - sai định dạng phone,,"1. Mở trang register
+TC40,Register,Register - sai định dạng phone,,"1. Mở trang register
 2. Điền đầy đủ thông tin các trường first name, lastname, address, city, state, zip code
 SSN, username, password, confirm
 3. Điền sai định dạng phone
@@ -488,7 +488,7 @@ username: ${ngẫu nhiên}
 password: test1234
 confirm: test1234
 ""username: ngẫu nhiên"",",- Hiển thị thông báo thành công: Your account was created successfully. You are now logged in.,Phone number format is incorrect.,BUG: Đăng ký vẫn thành công với phone number bị sai định dạng,Medium,Negative,Yes
-TC42,Register,Register - tạo account đã tồn tại trong hệ thống,- Đã có account trong hệ thống,"1. Mở trang register
+TC41,Register,Register - tạo account đã tồn tại trong hệ thống,- Đã có account trong hệ thống,"1. Mở trang register
 2. Điền đầy đủ thông tin các trường first name, lastname, address, city, state, zip code
 SSN, username, password, confirm trùng với account trong hệ thống
 3. Click button register","First name: test
