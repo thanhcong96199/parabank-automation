@@ -398,6 +398,7 @@ Congratulations, your loan has been approved.
 Your new account number: ${tài khoản mới}",,High,Positive,Yes
 TC35,Log out,Log out thành công,Đã đăng nhập ,"1. Click vào link log out
 ",,Log out thành công và redirect đến trang chủ kèm form login,Log out thành công và redirect đến trang chủ kèm form login,,High,Positive,Yes
+,Log out,Truy cập vào trang chỉ khi tài khoản login mới được truy cập,Đã logout,1. Sửa url thành đường dẫn của các trang yêu cầu login,url: overview.htm,Sau logout hiện lỗi An internal error has occurred and has been logged.,Chuyển về trang login và không kèm lỗi,BUG: vào overview.htm sau logout hiện internal error thay vì chuyển về trang login,Medium,Positive,Yes
 TC36,Register,Register - Bỏ trống tất cả các field trong form đăng ký,,"1. Mở trang register
 2. Click vào button register",,"First name is required.
 Last name is required.
