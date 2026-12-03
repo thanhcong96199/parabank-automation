@@ -1,0 +1,13 @@
+# Thư mục sinh tự động
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+
+# File lock do npm quản lý
+package-lock.json
+
+# Tài liệu viết tay: giữ nguyên định dạng
+docs/
