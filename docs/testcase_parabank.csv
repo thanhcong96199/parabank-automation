@@ -503,3 +503,18 @@ SSN: 123
 username: test
 password: test1234
 confirm: test1234",This username already exists.,This username already exists.,,Medium,Negative,Yes
+TC43,Register,Register - username dài quá 20 ký tự,,"1. Mở trang register
+2. Điền đầy đủ thông tin các trường first name, lastname, address, city, state, zip code
+SSN, username dài quá 20 ký tự, password, confirm trùng với account trong hệ thống
+3. Click button register","First name: test
+lastname: thi
+address: Hoang mai
+city: Ha Noi
+State: Viet Nam
+Zip code: 10000
+Phone: 0364886325
+SSN: 123
+username: uuuuuuuuuuuuuuuuuuuuuu
+password: test1234
+confirm: test1234",This username already exists.,"- Hiển thị thông báo thành công: Your account was created successfully. You are now logged in.
+- Vào trang đã đăng nhập có các mục menu Account Services",Bug: Username > 20 ký tự báo sai lỗi 'This username already exists.',Medium,Negative,Yes
