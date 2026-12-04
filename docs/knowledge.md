@@ -19,3 +19,12 @@ Ví dụ trong dự án của tôi: test đăng ký dùng username 'test_' + Dat
 
 ** Lần sau gặp câu hỏi dạng này, bạn có thể trả lời theo khung Định nghĩa → Vì sao quan trọng → Ví dụ thật → Cách làm.
 
+**Câu 4: Tag, annotation
+- Tag
+Tình huống	Chạy gì	Lệnh trong dự án của bạn
+Dev vừa deploy, cần biết hệ thống có "sống" không	Chỉ vài luồng quan trọng nhất, khoảng 2 phút	npm run test:smoke
+Kiểm tra trước release	Tất cả, trừ bug đã biết	npm run test:stable
+Chạy CI mỗi khi push code	Không muốn CI đỏ vì bug cũ chưa sửa	test:stable
+
+- Annotation: để người đọc report hiểu test
+Annotation không nằm trong tên test và không lọc được bằng --grep. Nó hiện trong HTML report, ngay dưới tên test. Bạn mở thử bằng npm run report rồi bấm vào TC41 hoặc TC43 để xem.
