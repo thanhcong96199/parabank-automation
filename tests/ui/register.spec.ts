@@ -138,7 +138,7 @@ test.describe('Register', () => {
     await expect(page.getByText('Your account was created successfully')).toBeHidden();
   });
 
-  test('TC40 - Register thành công', async ({ page }) => {
+  test('TC40 - Register thành công', { tag: '@smoke' }, async ({ page }) => {
     const user = await submitRegisterForm(page);
 
     await expect(

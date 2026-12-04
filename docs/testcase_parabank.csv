@@ -518,3 +518,7 @@ username: uuuuuuuuuuuuuuuuuuuuuu
 password: test1234
 confirm: test1234",This username already exists.,"- Hiển thị thông báo thành công: Your account was created successfully. You are now logged in.
 - Vào trang đã đăng nhập có các mục menu Account Services",Bug: Username > 20 ký tự báo sai lỗi 'This username already exists.',Medium,Negative,Yes
+TC44,Login,Login - Menu Account Services hiển thị đủ các link sau khi đăng nhập,Đã có tài khoản,"1. Mở trang chủ
+2. Nhập username/password
+3. Bấm Log In
+4. Kiểm tra menu Account Services bên trái",john/demo,"Menu hiển thị đủ 8 link theo thứ tự: Open New Account, Accounts Overview, Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Log Out","Menu hiển thị đủ 8 link theo thứ tự: Open New Account, Accounts Overview, Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Log Out",,Medium,Positive,Yes

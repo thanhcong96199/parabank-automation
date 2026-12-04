@@ -4,5 +4,18 @@ Câu 1: Tại sao phải dùng await trong Playwright?
 - Nguyên nhân: Các API của Playwright là bất đồng bộ, vì code test và trình duyệt chạy ở hai tiến trình khác nhau. Mỗi thao tác trả về một Promise, await đảm bảo thao tác đó, kể cả phần auto-wait, hoàn thành xong mới chạy bước tiếp theo. Quên await thì các bước chạy lộn xộn, test có thể kết thúc trước khi thao tác xong. Nguy hiểm nhất là quên await ở expect, vì assertion có thể không được kiểm tra và test pass sai. Riêng việc tạo locator như page.locator() thì không cần await, vì nó lazy, chưa tương tác với trình duyệt. Để tránh quên, tôi bật rule ESLint no-floating-promises hoặc playwright/missing-playwright-await.
 
 Câu 2: Bạn cấu trúc một test case như thế nào?"
-Chia khối code theo mẫu Arrage - Act - Assert (AAA). 
+Chia khối code theo mẫu Arrage - Act - Assert (AAA).
 Ở phần test logout chia thành 3 khối: chuẩn bị (đăng nhập), hành động (logout), kiểm tra (các dòng expect)
+
+Câu 3: Test phải độc lập với nhau nghĩa là gì? Vì sao quan trọng khi chạy song song?
+Test độc lập nghĩa là mỗi test tự chuẩn bị dữ liệu và trạng thái nó cần, chạy được một mình, theo thứ tự bất kỳ, và không ảnh hưởng test khác.
+
+Điều này quan trọng vì khi chạy song song, Playwright chia test cho nhiều worker, nên thứ tự chạy không được đảm bảo. Nếu test B cần kết quả của test A, B có thể chạy trước và fail. Nếu hai test dùng chung dữ liệu, chúng sẽ đè lên nhau và gây ra flaky test: chạy riêng thì pass, chạy cùng thì lúc pass lúc fail, rất khó debug.
+
+Ví dụ trong dự án của tôi: test đăng ký dùng username 'test_' + Date.now(). Chạy riêng thì pass, nhưng khi 6 worker chạy cùng lúc, hai test có thể lấy cùng một mili-giây, sinh ra cùng username và bị báo "already exists". Tôi sửa bằng cách ghép thêm chuỗi ngẫu nhiên để mỗi test có dữ liệu riêng.
+
+Để giữ test độc lập, tôi: (1) cho mỗi test tự tạo dữ liệu riêng, unique; (2) đưa phần chuẩn bị vào beforeEach hoặc fixture, không dựa vào test khác; (3) không dùng biến dùng chung có thể bị thay đổi giữa các test; (4) dùng --repeat-each để phát hiện flaky sớm.
+
+
+** Lần sau gặp câu hỏi dạng này, bạn có thể trả lời theo khung Định nghĩa → Vì sao quan trọng → Ví dụ thật → Cách làm.
+

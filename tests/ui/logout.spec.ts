@@ -5,7 +5,7 @@ test.describe('Logout', () => {
     await page.goto('index.htm');
   });
 
-  test('TC35 - Log out thành công', async ({ page }) => {
+  test('TC35 - Log out thành công', { tag: '@smoke' }, async ({ page }) => {
     await page.locator('input[name="username"]').fill('john');
     await page.locator('input[name="password"]').fill('demo');
     await page.getByRole('button', { name: 'Log In' }).click();

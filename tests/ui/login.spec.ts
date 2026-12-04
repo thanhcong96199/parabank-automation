@@ -5,7 +5,7 @@ test.describe('Login', () => {
     await page.goto('index.htm');
   });
 
-  test('TC01 - Đăng nhập thành công', async ({ page }) => {
+  test('TC01 - Đăng nhập thành công', { tag: '@smoke' }, async ({ page }) => {
     await page.locator('input[name="username"]').fill('john');
     await page.locator('input[name="password"]').fill('demo');
     await page.getByRole('button', { name: 'Log In' }).click();
@@ -43,4 +43,26 @@ test.describe('Login', () => {
     await expect(errorMessage).toHaveText('Please enter a username and password.');
     await expect(page.getByRole('link', { name: 'Log Out' })).toBeHidden();
   });
+
+  test(
+    'TC44 - Menu Account Services hiển thị đủ các link sau khi đăng nhập',
+    { tag: '@smoke' },
+    async ({ page }) => {
+      await page.locator('input[name="username"]').fill('john');
+      await page.locator('input[name="password"]').fill('demo');
+      await page.getByRole('button', { name: 'Log In' }).click();
+
+      const leftPanel = page.locator('id=leftPanel');
+      await expect(leftPanel.getByRole('link')).toHaveText([
+        'Open New Account',
+        'Accounts Overview',
+        'Transfer Funds',
+        'Bill Pay',
+        'Find Transactions',
+        'Update Contact Info',
+        'Request Loan',
+        'Log Out',
+      ]);
+    },
+  );
 });
