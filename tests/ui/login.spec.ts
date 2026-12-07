@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../src/pages/LoginPage';
 
 test.describe('Login', () => {
+  let loginPage: LoginPage;
+
   test.beforeEach(async ({ page }) => {
-    await page.goto('index.htm');
+    loginPage = new LoginPage(page);
+    await loginPage.goto();
   });
 
   test('TC01 - Đăng nhập thành công', { tag: '@smoke' }, async ({ page }) => {
-    await page.locator('input[name="username"]').fill('john');
-    await page.locator('input[name="password"]').fill('demo');
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await loginPage.login('john', 'demo');
 
     await expect(page).toHaveURL(/overview\.htm/);
     await expect(page.getByRole('heading', { name: 'Accounts Overview' })).toBeVisible();
@@ -16,31 +18,28 @@ test.describe('Login', () => {
 
   test('TC02 - Điền sai username', async ({ page }) => {
     const username = 'nouser_' + Date.now();
-    await page.locator('input[name="username"]').fill(username);
-    await page.locator('input[name="password"]').fill('demo');
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await loginPage.login(username, 'demo');
 
-    const errorMessage = page.locator('p.error');
-    await expect(errorMessage).toHaveText('The username and password could not be verified.');
+    await expect(loginPage.errorMessage).toHaveText(
+      'The username and password could not be verified.',
+    );
     await expect(page.getByRole('link', { name: 'Log Out' })).toBeHidden();
   });
 
   test('TC03 - Điền sai password', async ({ page }) => {
     const password = 'demo_' + Date.now();
-    await page.locator('input[name="username"]').fill('john');
-    await page.locator('input[name="password"]').fill(password);
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await loginPage.login('john', password);
 
-    const errorMessage = page.locator('p.error');
-    await expect(errorMessage).toHaveText('The username and password could not be verified.');
+    await expect(loginPage.errorMessage).toHaveText(
+      'The username and password could not be verified.',
+    );
     await expect(page.getByRole('link', { name: 'Log Out' })).toBeHidden();
   });
 
   test('TC04 - Để trống username/password', async ({ page }) => {
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await loginPage.login('', '');
 
-    const errorMessage = page.locator('p.error');
-    await expect(errorMessage).toHaveText('Please enter a username and password.');
+    await expect(loginPage.errorMessage).toHaveText('Please enter a username and password.');
     await expect(page.getByRole('link', { name: 'Log Out' })).toBeHidden();
   });
 
@@ -48,9 +47,7 @@ test.describe('Login', () => {
     'TC44 - Menu Account Services hiển thị đủ các link sau khi đăng nhập',
     { tag: '@smoke' },
     async ({ page }) => {
-      await page.locator('input[name="username"]').fill('john');
-      await page.locator('input[name="password"]').fill('demo');
-      await page.getByRole('button', { name: 'Log In' }).click();
+      await loginPage.login('john', 'demo');
 
       const leftPanel = page.locator('id=leftPanel');
       await expect(leftPanel.getByRole('link')).toHaveText([

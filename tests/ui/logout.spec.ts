@@ -1,33 +1,33 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../src/pages/LoginPage';
 
 test.describe('Logout', () => {
+  let loginPage: LoginPage;
+
   test.beforeEach(async ({ page }) => {
-    await page.goto('index.htm');
+    loginPage = new LoginPage(page);
+    await loginPage.goto();
   });
 
   test('TC35 - Log out thành công', { tag: '@smoke' }, async ({ page }) => {
-    await page.locator('input[name="username"]').fill('john');
-    await page.locator('input[name="password"]').fill('demo');
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await loginPage.login('john', 'demo');
 
     const logoutLink = page.getByRole('link', { name: 'Log Out' });
     await logoutLink.click();
 
     await expect(page).toHaveURL(/index\.htm/);
     await expect(logoutLink).toBeHidden();
-    await expect(page.locator('form[name="login"]')).toBeVisible();
+    await expect(loginPage.loginForm).toBeVisible();
   });
 
   test('TC36 - Logout – truy cập trang Overview sau khi đăng xuất', async ({ page }) => {
-    await page.locator('input[name="username"]').fill('john');
-    await page.locator('input[name="password"]').fill('demo');
-    await page.getByRole('button', { name: 'Log In' }).click();
+    await loginPage.login('john', 'demo');
 
     const logoutLink = page.getByRole('link', { name: 'Log Out' });
     await logoutLink.click();
 
     await page.goto('overview.htm');
     await expect(page.getByRole('heading', { name: 'Accounts Overview' })).toBeHidden();
-    await expect(page.locator('form[name="login"]')).toBeVisible();
+    await expect(loginPage.loginForm).toBeVisible();
   });
 });
