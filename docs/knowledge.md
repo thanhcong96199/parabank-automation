@@ -22,9 +22,29 @@ Ví dụ trong dự án của tôi: test đăng ký dùng username 'test_' + Dat
 **Câu 4: Tag, annotation
 - Tag
 Tình huống	Chạy gì	Lệnh trong dự án của bạn
-Dev vừa deploy, cần biết hệ thống có "sống" không	Chỉ vài luồng quan trọng nhất, khoảng 2 phút	npm run test:smoke
+Dev vừa deploy, cần biết hệ thống có "sống" không	Chỉ vài luồng quan trọng nhất, khoảng 2 phút	npm run test:smoke -> câu lệnh này sẽ chỉ chạy test có tag là smoke thôi, còn nếu npm run test thì sẽ chạy hết tất các testcase
 Kiểm tra trước release	Tất cả, trừ bug đã biết	npm run test:stable
 Chạy CI mỗi khi push code	Không muốn CI đỏ vì bug cũ chưa sửa	test:stable
 
 - Annotation: để người đọc report hiểu test
 Annotation không nằm trong tên test và không lọc được bằng --grep. Nó hiện trong HTML report, ngay dưới tên test. Bạn mở thử bằng npm run report rồi bấm vào TC41 hoặc TC43 để xem.
+
+**Câu 5: test.fail, test.fixme, test.only, test.skip
+- test fail: test fail chạy test đầy đủ, mọi bước và mọi expect đều được thực thi. Playwright chỉ đảo ngược kết quả: test fail thì báo xanh, test pass thì báo đỏ.
+- test fixme là test này đang hỏng, có người cần sửa nó. Ví dụ test bị flaky hoặc chưa viết xong. và test này sẽ không được chạy.
+- test.only là để debug khi đang viết hoặc sửa một test. Nếu quên không xóa .only rồi commit thì CI sẽ chỉ chạy đúng 1 test và báo xanh còn các test khác hoàn toàn không chạy
+- test.skip('tên', ...): là luôn luôn bỏ qua ở mọi môi trường và mọi trình duyệt. Thường dùng khi:
+
++ tính năng tạm thời bị gỡ khỏi sản phẩm, nhưng sẽ quay lại,
++ test viết sẵn cho tính năng chưa được làm xong.
+
+- test.skip(điều_kiện, 'lý do'): Điểm mạnh của cách này: điều kiện được kiểm tra lúc chạy. Cùng một test vẫn chạy bình thường ở nơi phù hợp và chỉ bị bỏ qua ở nơi không phù hợp. Nếu dùng test.skip('tên') thì test bị tắt ở mọi nơi, mất luôn phần kiểm tra trên Chrome dù trên Chrome test vẫn chạy được.
+
+** Để chạy câu lệnh trên những trình duyệt riêng và tag thì apply câu lệnh sau:
+
+npx playwright test --list | tail -1                   # Total: 22 tests in 3 files
+npm run test:stable -- --list | tail -1                # Total: 20 tests in 3 files
+npx playwright test --project=webkit --list | tail -1  # Total: 4 tests in 3 files
+
+- npm run test:stable => chạy những test case không có tag là @known-bug
+
