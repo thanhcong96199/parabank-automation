@@ -68,3 +68,15 @@ Lợi ích của JSON:
 - Dễ thay theo môi trường. Ví dụ login-invalid.staging.json và login-invalid.uat.json.
 
 => Người hưởng lợi là người trong team QA: manual tester và BA, những người hiểu nghiệp vụ nhưng không viết code automation.
+
+Câu 9: Bạn quản lý test data thế nào khi chạy trên nhiều môi trường (dev, staging, UAT)?
+
+Mỗi môi trường có database riêng, nên dữ liệu ở dev chưa chắc tồn tại ở staging. Test viết cứng dữ liệu sẽ xanh ở môi trường này, đỏ ở môi trường khác.
+
+Tôi chia test data làm 3 loại. (1) Cấu hình theo môi trường như URL, tài khoản admin: đặt trong biến môi trường, file .env cho máy cá nhân và secrets cho CI; không commit giá trị thật, chỉ commit .env.example. (2) Dữ liệu cần unique như user mới: sinh lúc chạy bằng factory dùng faker, ghép timestamp và chuỗi random để không trùng khi chạy song song. (3) Dữ liệu cố định cho các case giống nhau như các case đăng nhập sai: để trong JSON, chạy data-driven, và manual tester cũng thêm case được.
+
+Nguyên tắc chung: test tự tạo dữ liệu nó cần, không dựa vào dữ liệu có sẵn. Trong dự án ParaBank, test đăng ký thành công tự tạo user mới mỗi lần chạy, nên chạy được trên cả Docker local lẫn server công cộng.
+
+
+
+
