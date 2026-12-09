@@ -55,3 +55,16 @@ Câu 7: Có nên đặt assertion trong Page Object không?
 - assertion là những bước so sánh kết quả thực tế trên trang web với kết quả mong đợi
 - Không nên đặt assertion trong Page Object bởi vì khi mở file test lên là thấy test đang kiểm tra cái gì, chứ không phải vào class mới biết.
 - Tiếp nữa là, nếu đặt assertion trong PO thì rất khó tái sử dụng ví dụ như hàm LoginPage.login được dùng ở cả TC01, lẫn TC02-TC04. Nếu đặt expect(heading Accounts Overview).toBeVisible() trong login() thì TC02-TC04 sẽ fail. Nên hàm loginPage trong Page Object chỉ viết thao tác sao thôi còn test tự kiểm tra.
+
+Câu 8: lợi ích của việc đưa dữ liệu ra JSON là gì, khi để trong file .ts vẫn chạy tốt? Người nào trong team được hưởng lợi? Đồng thời, bạn mất gì khi chuyển sang JSON?
+
+ *Điểm bất lợi của JSON:
+- JSON không có comment, nên không ghi chú được lý do chọn giá trị (ví dụ "username này cố tình không tồn tại").
+- Hướng giải quyết hay gặp: JSON giữ phần cố định, code bổ sung phần động lúc chạy. Ví dụ JSON ghi "username": "RANDOM", rồi code thay bằng giá trị ngẫu nhiên.
+
+Lợi ích của JSON:
+- Người không viết code cũng sửa được. Manual tester hoặc BA thêm một case mới bằng cách thêm một khối {...} vào file, không cần biết TypeScript và không sợ làm hỏng code test.
+- Công cụ khác đọc được. Dữ liệu có thể xuất từ Excel hay công cụ quản lý test case, hoặc dùng chung với Postman. JSON không phụ thuộc ngôn ngữ lập trình.
+- Dễ thay theo môi trường. Ví dụ login-invalid.staging.json và login-invalid.uat.json.
+
+=> Người hưởng lợi là người trong team QA: manual tester và BA, những người hiểu nghiệp vụ nhưng không viết code automation.
