@@ -51,3 +51,7 @@ npx playwright test --project=webkit --list | tail -1  # Total: 4 tests in 3 fil
 Câu 6: Page Object không nên chứa dữ liệu mặc định.?
 - Page Object biết cách thao tác trên trang, còn test data quyết định điền gì
 
+Câu 7: Có nên đặt assertion trong Page Object không?
+- assertion là những bước so sánh kết quả thực tế trên trang web với kết quả mong đợi
+- Không nên đặt assertion trong Page Object bởi vì khi mở file test lên là thấy test đang kiểm tra cái gì, chứ không phải vào class mới biết.
+- Tiếp nữa là, nếu đặt assertion trong PO thì rất khó tái sử dụng ví dụ như hàm LoginPage.login được dùng ở cả TC01, lẫn TC02-TC04. Nếu đặt expect(heading Accounts Overview).toBeVisible() trong login() thì TC02-TC04 sẽ fail. Nên hàm loginPage trong Page Object chỉ viết thao tác sao thôi còn test tự kiểm tra.
