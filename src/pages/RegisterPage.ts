@@ -1,35 +1,5 @@
 import { Page, Locator } from '@playwright/test';
-
-type RegisterData = {
-  firstName: string;
-  lastName: string;
-  address: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  ssn: string;
-  phone: string;
-  username: string;
-  password: string;
-  repeatPassword: string;
-};
-
-function registerData(): RegisterData {
-  const username = 'test_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  return {
-    firstName: 'test',
-    lastName: 'thi',
-    address: 'Hoang mai',
-    city: 'Ha Noi',
-    state: 'Viet Nam',
-    zipCode: '10000',
-    phone: '03648886325',
-    ssn: '124',
-    username,
-    password: 'test123',
-    repeatPassword: 'test123',
-  };
-}
+import { createUser, User } from '../data/UserFactory';
 
 export class RegisterPage {
   readonly page: Page;
@@ -90,8 +60,8 @@ export class RegisterPage {
     await this.page.goto('register.htm');
   }
 
-  async register(overrides: Partial<RegisterData> = {}) {
-    const data = { ...registerData(), ...overrides };
+  async register(overrides: Partial<User> = {}) {
+    const data = { ...createUser(), ...overrides };
 
     const fields: [Locator, string][] = [
       [this.firstNameInput, data.firstName],
