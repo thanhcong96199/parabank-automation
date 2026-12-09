@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../src/pages/LoginPage';
 import { AccountsOverviewPage } from '../../src/pages/AccountsOverviewPage';
+import cases from '../../src/data/login-invalid.json';
 
 test.describe('Login', () => {
   let loginPage: LoginPage;
@@ -19,32 +20,14 @@ test.describe('Login', () => {
     await expect(accountsOverviewPage.accountsOverviewHeading).toBeVisible();
   });
 
-  test('TC02 - Điền sai username', async () => {
-    const username = 'nouser_' + Date.now();
-    await loginPage.login(username, 'demo');
+  for (const loginCase of cases) {
+    test(`${loginCase.id} - ${loginCase.title}`, async () => {
+      await loginPage.login(loginCase.username, loginCase.password);
 
-    await expect(loginPage.errorMessage).toHaveText(
-      'The username and password could not be verified.',
-    );
-    await expect(accountsOverviewPage.logoutLink).toBeHidden();
-  });
-
-  test('TC03 - Điền sai password', async () => {
-    const password = 'demo_' + Date.now();
-    await loginPage.login('john', password);
-
-    await expect(loginPage.errorMessage).toHaveText(
-      'The username and password could not be verified.',
-    );
-    await expect(accountsOverviewPage.logoutLink).toBeHidden();
-  });
-
-  test('TC04 - Để trống username/password', async () => {
-    await loginPage.login('', '');
-
-    await expect(loginPage.errorMessage).toHaveText('Please enter a username and password.');
-    await expect(accountsOverviewPage.logoutLink).toBeHidden();
-  });
+      await expect(loginPage.errorMessage).toHaveText(loginCase.expectedError);
+      await expect(accountsOverviewPage.logoutLink).toBeHidden();
+    });
+  }
 
   test(
     'TC44 - Menu Account Services hiển thị đủ các link sau khi đăng nhập',

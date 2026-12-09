@@ -1,0 +1,23 @@
+[
+  {
+    "id": "TC02",
+    "title": "Điền sai username",
+    "username": "nouser",
+    "password": "demo",
+    "expectedError": "The username and password could not be verified."
+  },
+  {
+    "id": "TC03",
+    "title": "Điền sai password",
+    "username": "john",
+    "password": "demo_",
+    "expectedError": "The username and password could not be verified."
+  },
+  {
+    "id": "TC04",
+    "title": "Để trống username/password",
+    "username": "",
+    "password": "",
+    "expectedError": "Please enter a username and password."
+  }
+]
