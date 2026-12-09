@@ -77,6 +77,36 @@ Tôi chia test data làm 3 loại. (1) Cấu hình theo môi trường như URL,
 
 Nguyên tắc chung: test tự tạo dữ liệu nó cần, không dựa vào dữ liệu có sẵn. Trong dự án ParaBank, test đăng ký thành công tự tạo user mới mỗi lần chạy, nên chạy được trên cả Docker local lẫn server công cộng.
 
+Câu 10: async/await là gì? Vì sao mọi thao tác Playwright đều phải await?
+Trong JavaScript, những việc tốn thời gian như gọi mạng hay điều khiển trình duyệt được xử lý bất đồng bộ. Hàm không trả kết quả ngay, mà trả về một Promise, tức là một lời hứa sẽ có kết quả sau. Hàm được khai báo async thì luôn trả về Promise. Từ khóa await dừng hàm tại dòng đó cho tới khi Promise hoàn thành, rồi mới chạy dòng tiếp theo. Nhờ vậy code bất đồng bộ đọc từ trên xuống dưới giống như code đồng bộ.
+
+Playwright cần await vì code test và trình duyệt chạy ở hai tiến trình khác nhau. Mỗi lệnh click, fill, goto thực chất là một yêu cầu gửi sang trình duyệt, và trình duyệt cần thời gian để làm. Vì thế mọi thao tác đều trả về Promise, kể cả expect(...).toBeVisible(), vì assertion này phải chờ và thử lại trên trình duyệt.
+
+Nếu quên await, lệnh được gửi đi nhưng test không chờ nó xong mà chạy luôn dòng tiếp theo. Có hai hậu quả. Thứ nhất, thao tác chạy lộn xộn: ví dụ bấm nút Log In khi chưa điền xong mật khẩu. Thứ hai, test có thể kết thúc trước khi thao tác xong. Playwright đóng trình duyệt, và ta gặp lỗi Target page, context or browser has been closed. Tệ nhất là khi quên await trước expect: assertion không bao giờ được kiểm tra, nên test xanh dù ứng dụng sai.
+
+Lỗi này rất dễ mắc và khó nhìn ra bằng mắt, nên trong dự án ParaBank tôi bật hai ESLint rule là @typescript-eslint/no-floating-promises và playwright/missing-playwright-await. Thiếu await ở đâu là editor báo đỏ ngay khi đang gõ code, không phải đợi tới lúc test chạy sai mới phát hiện.
+Câu 11: Vì sao không nên dùng waitForTimeout?
+waitForTimeout bắt test chờ một khoảng thời gian cố định, bất kể trang đã sẵn sàng hay chưa. Điều này gây ra hai vấn đề ngược nhau.
+
+Nếu đặt thời gian quá dài, test chờ thừa. Nhân lên hàng trăm test thì CI chậm đi đáng kể.
+
+Nếu đặt quá ngắn, test chạy được khi server nhanh, nhưng fail khi server chậm, dù ứng dụng không có lỗi. Đó là flaky test, loại lỗi khó debug nhất vì chạy lại thì có lúc pass.
+
+Một con số cố định không thể vừa nhanh vừa an toàn. Vì vậy tôi chờ theo điều kiện chứ không chờ theo thời gian. Playwright có auto-waiting: trước khi click hay fill, nó tự chờ phần tử hiển thị và sẵn sàng. Các assertion như toBeVisible, toHaveText tự thử lại cho đến khi đúng hoặc hết timeout, nên điều kiện đúng là chạy tiếp ngay. Khi cần chờ chuyển trang hoặc chờ API, tôi dùng waitForURL hoặc waitForResponse.
+
+Trong dự án ParaBank, tôi bật ESLint rule no-wait-for-timeout để chặn lệnh này ngay từ lúc viết code. Toàn bộ test không có dòng chờ cứng nào nhưng vẫn ổn định khi chạy song song trên 3 trình duyệt.
+Câu 12: CSS selector và XPath khác nhau thế nào?
+Cả hai đều là cách chọn phần tử trên DOM.
+
+CSS selector ngắn gọn, dễ đọc, ví dụ input[name="username"]. Hạn chế của nó là không đi ngược lên phần tử cha và không tìm được phần tử theo nội dung chữ.
+
+XPath mạnh hơn: đi lên cha bằng .., tìm theo chữ bằng //button[text()="Log In"], tìm phần tử anh em bằng following-sibling. Đổi lại, nó dài và khó đọc hơn.
+
+Điểm quan trọng là cả hai đều dễ vỡ nếu viết dựa vào cấu trúc HTML, ví dụ div > div > ul > li. Chỉ cần dev thêm một thẻ bọc ngoài là locator hỏng.
+
+Vì vậy trong Playwright, tôi ưu tiên getByRole, getByLabel, getByText, vì chúng bám theo cách người dùng nhìn thấy trang chứ không bám cấu trúc HTML. Tôi chỉ dùng CSS khi phần tử không có role hay label rõ ràng, ví dụ các ô input của ParaBank dùng thuộc tính name. XPath tôi hầu như không cần: tìm theo chữ thì đã có getByText hoặc filter({ hasText }), còn đi từ vùng cha xuống con thì dùng chuỗi locator, ví dụ page.locator('#leftPanel').getByRole('link') để lấy các link trong menu trái.
+
+
 
 
 
