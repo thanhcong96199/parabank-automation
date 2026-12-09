@@ -48,3 +48,6 @@ npx playwright test --project=webkit --list | tail -1  # Total: 4 tests in 3 fil
 
 - npm run test:stable => chạy những test case không có tag là @known-bug
 
+Câu 6: Page Object không nên chứa dữ liệu mặc định.?
+- Page Object biết cách thao tác trên trang, còn test data quyết định điền gì
+
