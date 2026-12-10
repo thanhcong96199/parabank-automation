@@ -106,7 +106,21 @@ XPath mạnh hơn: đi lên cha bằng .., tìm theo chữ bằng //button[text(
 
 Vì vậy trong Playwright, tôi ưu tiên getByRole, getByLabel, getByText, vì chúng bám theo cách người dùng nhìn thấy trang chứ không bám cấu trúc HTML. Tôi chỉ dùng CSS khi phần tử không có role hay label rõ ràng, ví dụ các ô input của ParaBank dùng thuộc tính name. XPath tôi hầu như không cần: tìm theo chữ thì đã có getByText hoặc filter({ hasText }), còn đi từ vùng cha xuống con thì dùng chuỗi locator, ví dụ page.locator('#leftPanel').getByRole('link') để lấy các link trong menu trái.
 
+Câu 13: Fixture khác beforeEach ở điểm nào?
+beforeEach và fixture đều dùng để chuẩn bị cho test, nhưng fixture có 5 ưu điểm.
 
+Chỉ tạo khi cần: test nào khai báo thì mới tạo. beforeEach chạy cho mọi test trong khối, kể cả test không dùng đến.
+Setup và teardown nằm cùng một chỗ: phần trước use() là setup, phần sau là teardown. Với beforeEach, phải viết riêng afterEach và chia sẻ dữ liệu qua biến let bên ngoài.
+Dùng lại giữa nhiều file: định nghĩa một lần, mọi spec đều import được. beforeEach chỉ có tác dụng trong file hoặc describe chứa nó.
+Ghép được với nhau, có kiểu rõ ràng: fixture này có thể dùng fixture khác, ví dụ loginPage dùng page, và TypeScript biết kiểu của từng fixture.
+Có scope: fixture có thể chạy một lần cho mỗi worker (scope: 'worker') thay vì cho mỗi test. Dùng cho những việc tốn thời gian như tạo tài khoản.
+Trong dự án ParaBank, tôi chuyển các Page Object sang fixture, nhờ vậy 3 file spec bỏ được đoạn let + new XxxPage(page) lặp lại.
 
+Câu 14: Mọi test dùng loggedInPage đều chung một JSESSIONID. Chuyện gì xảy ra nếu một test trong số đó bấm Log Out trong lúc các test khác đang chạy song song?
 
+- Logout làm server hủy phiên JSESSIONID đó. Vì vậy không chỉ các test chạy sau, mà cả các test đang chạy song song cũng fail. Test nào fail lại tùy vào thời điểm, nên đây là loại flaky khó debug nhất.
 
+Rút ra quy tắc: test nào thay đổi phiên hoặc dữ liệu của user thì không dùng chung storageState. Ví dụ: logout, đổi mật khẩu, và cả chuyển tiền, cập nhật thông tin
+
+Câu 15: So thời gian TC44 trước và sau khi chuyển sang loggedInPage.
+-Có thêm một ý nên nói khi phỏng vấn: setup vẫn đăng ký 1 lần cho mỗi lần chạy, nhưng chi phí đó được chia đều cho mọi test dùng loggedInPage. Có 1 test thì chưa lời mấy. Có 200 test thì tiết kiệm được khoảng 200 lần đăng ký và đăng nhập.

@@ -36,8 +36,14 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
       // không có grep → chạy toàn bộ
     },
 
@@ -45,12 +51,14 @@ export default defineConfig({
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
       grep: /@smoke/, // chỉ chạy test có @smoke trong tên
+      dependencies: ['setup'],
     },
 
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       grep: /@smoke/, // chỉ chạy test có @smoke trong tên
+      dependencies: ['setup'],
     },
 
     /* Test against mobile viewports. */
