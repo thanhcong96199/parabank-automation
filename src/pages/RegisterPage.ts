@@ -27,6 +27,7 @@ export class RegisterPage {
   readonly usernameError: Locator;
   readonly passwordError: Locator;
   readonly repeatedPasswordError: Locator;
+  readonly successMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -54,6 +55,8 @@ export class RegisterPage {
     this.usernameError = page.locator('id=customer.username.errors');
     this.passwordError = page.locator('id=customer.password.errors');
     this.repeatedPasswordError = page.locator('id=repeatedPassword.errors');
+
+    this.successMessage = page.getByText('Your account was created successfully');
   }
 
   async goto() {
