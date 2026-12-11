@@ -36,7 +36,7 @@ TC07,Open New Account,Kiểm tra chuyển tiền trong open new account,"- Đã 
 Congratulations, your account is now open.
 
 Your new account number: ${tài khoản vừa tạo thành công}",Không tạo được account vì không đủ số dư,Bug: open new account vẫn thành công khi tài khoản không đủ số dư,Medium,Negative,Yes
-TC08,Open New Account,Kiểm tra account đã xuất hiện trong list account overivew chưa,- Đã tạo thành công 1 account,"1. Mở trang accounts overview
+TC08,Open New Account,Kiểm tra account đã xuất hiện trong list account overview chưa,- Đã tạo thành công 1 account,"1. Mở trang accounts overview
 2. Tìm accountId vừa tạo thành công",,Account mới xuất hiện trong Accounts Overview,Account mới xuất hiện trong Accounts Overview,,High,Positive,Yes
 TC09,Transfer funds,Chuyển tiền thành công,"Đã đăng nhập 
 Tài khoản nguồn phải đủ số dư","1. Mở trang transfer funds
@@ -522,3 +522,9 @@ TC44,Login,Login - Menu Account Services hiển thị đủ các link sau khi đ
 2. Nhập username/password
 3. Bấm Log In
 4. Kiểm tra menu Account Services bên trái",john/demo,"Menu hiển thị đủ 8 link theo thứ tự: Open New Account, Accounts Overview, Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Log Out","Menu hiển thị đủ 8 link theo thứ tự: Open New Account, Accounts Overview, Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Log Out",,Medium,Positive,Yes
+TC45,Open New Account,Mở tài khoản SAVINGS thành công,Đã đăng nhập,"1. Mở trang Open New Account
+2. Chọn loại account SAVINGS
+3. Chọn account nguồn chuyển tiền vào tài khoản mới
+4. Click vào button OPEN NEW ACCOUNT",SAVINGS,"Account Opened!
+Congratulations, your account is now open.
+Your new account number: ${tài khoản mới vừa tạo}",Hiện Account Opened! và một số tài khoản mới,,Medium,Positive,Yes

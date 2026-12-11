@@ -12,6 +12,7 @@ export class AccountsOverviewPage {
   readonly updateContactLink: Locator;
   readonly requestLoanLink: Locator;
   readonly menuLinks: Locator;
+  readonly accountOverviewTable: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -25,6 +26,16 @@ export class AccountsOverviewPage {
     this.updateContactLink = page.getByRole('link', { name: 'Update Contact Info' });
     this.requestLoanLink = page.getByRole('link', { name: 'Request Loan' });
     this.menuLinks = page.locator('id=leftPanel').getByRole('link');
+    this.accountOverviewTable = page.locator('id=accountTable');
+  }
+
+  async goto() {
+    await this.page.goto('overview.htm');
+  }
+
+  /** Link số tài khoản trong bảng Accounts Overview (so khớp chính xác). */
+  accountLink(accountId: string): Locator {
+    return this.accountOverviewTable.getByRole('link', { name: accountId, exact: true });
   }
 
   async logout() {
