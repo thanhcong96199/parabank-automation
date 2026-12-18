@@ -1,20 +1,23 @@
 # ParaBank Automation
 
-Dự án tự học automation testing: kiểm thử các chức năng của ứng dụng ngân hàng mẫu [ParaBank](https://parabank.parasoft.com/parabank/index.htm) bằng Playwright và TypeScript.
+Dự án tự học automation testing: kiểm thử ứng dụng ngân hàng mẫu [ParaBank](https://parabank.parasoft.com/parabank/index.htm) bằng **Playwright + TypeScript**, gồm cả test giao diện (UI) và test REST API.
 
-Mặc định, test chạy trên **ParaBank local qua Docker** thay vì trang public, vì:
+- **79 test case**, có ID trong [docs/testcase_parabank.csv](docs/testcase_parabank.csv):
+  - 58 test UI
+  - 19 test API
+  - 2 test lai UI + API
+- **16 bug** của ParaBank được giữ lại thành test `@known-bug` (xem [Known bugs](#known-bugs)).
+- Nhật ký xử lý flaky test: [docs/FLAKY.md](docs/FLAKY.md). Câu hỏi phỏng vấn: [docs/PHONG-VAN.md](docs/PHONG-VAN.md).
 
-- Server public thường chậm và hay lỗi, làm test bị flaky.
-- Dữ liệu trên server public bị người khác thay đổi bất cứ lúc nào, nên kết quả test không ổn định.
-
-Muốn chạy trên môi trường khác, chỉ cần đổi biến `BASE_URL` trong file `.env`.
+Test chạy trên **ParaBank local qua Docker** thay vì trang public, vì server public chậm, hay lỗi, và dữ liệu bị người khác thay đổi. Muốn chạy trên môi trường khác, đổi `BASE_URL` trong file `.env`.
 
 ## Tech stack
 
 - [Playwright Test](https://playwright.dev/) + TypeScript
+- [zod](https://zod.dev/): kiểm tra cấu trúc (schema) response API
 - [@faker-js/faker](https://fakerjs.dev/): sinh dữ liệu test ngẫu nhiên
 - ESLint (typescript-eslint, eslint-plugin-playwright) + Prettier
-- dotenv: cấu hình môi trường
+- dotenv: cấu hình theo môi trường
 
 ## Yêu cầu
 
@@ -31,36 +34,36 @@ cp .env.example .env       # tạo file .env từ mẫu
 
 ## Chạy ParaBank bằng Docker
 
-Lần đầu tiên (tải image, tạo và bật container):
-
 ```bash
-docker run -d --name parabank -p 8080:8080 parasoft/parabank
+docker run -d --name parabank -p 8080:8080 parasoft/parabank   # lần đầu
+docker start parabank                                          # các lần sau
+docker stop parabank                                           # tắt khi không dùng
 ```
 
-Các lần sau:
-
-```bash
-docker start parabank      # bật ParaBank
-docker stop parabank       # tắt khi không dùng (giải phóng RAM)
-```
-
-Sau khi bật, ParaBank chạy tại http://localhost:8080/parabank/.
+ParaBank chạy tại http://localhost:8080/parabank/.
 
 ## Chạy test
 
 ```bash
-npm test                   # chạy tất cả test
-npm run test:smoke         # chỉ chạy test có tag @smoke
-npm run test:stable        # bỏ qua test có tag @known-bug
+npm test                   # tất cả: setup → api + chromium (toàn bộ) + firefox/webkit (@smoke)
+npm run test:api           # chỉ test REST API
+npm run test:smoke         # chỉ test @smoke
+npm run test:stable        # bỏ qua test @known-bug
 npm run test:headed        # chạy có mở trình duyệt
-npm run test:ui            # mở Playwright UI mode
-npm run report             # xem HTML report của lần chạy gần nhất
+npm run test:ui            # Playwright UI mode
+npm run report             # xem HTML report lần chạy gần nhất
 ```
 
-Trình duyệt:
+Các project trong [playwright.config.ts](playwright.config.ts):
 
-- **Chromium:** chạy toàn bộ test.
-- **Firefox và WebKit:** chỉ chạy test `@smoke`, đủ để kiểm tra tương thích mà vẫn giữ thời gian chạy ngắn.
+| Project             | Chạy gì                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `setup`             | Đăng ký 1 user dùng chung, lưu phiên đăng nhập (storageState) và username/password |
+| `api`               | `tests/api/**`, không mở trình duyệt                                               |
+| `chromium`          | Toàn bộ `tests/ui/**` và `tests/e2e/**`                                            |
+| `firefox`, `webkit` | Chỉ test `@smoke`, đủ kiểm tra tương thích mà vẫn nhanh                            |
+
+Khi test fail, Playwright giữ lại trace, ảnh chụp và video trong `test-results/`. Xem trace bằng `npx playwright show-trace <đường dẫn trace.zip>`.
 
 ## Kiểm tra chất lượng code
 
@@ -74,38 +77,72 @@ npm run format:check       # kiểm tra định dạng Prettier
 
 ```
 src/
-  pages/      Page Object: LoginPage, RegisterPage, AccountsOverviewPage
-  data/       Dữ liệu test: UserFactory (faker), login-invalid.json
+  pages/      Page Object: BasePage + 9 trang (Login, Register, AccountsOverview, OpenAccount,
+              TransferFunds, BillPay, RequestLoan, FindTransactions, UpdateProfile)
+  api/        API client: ApiClient (lớp gốc), CustomersApi, AccountsApi; schemas.ts (zod)
+  fixtures/   Custom fixture: page object, API client, user/tài khoản dùng cho test
+  flows/      Luồng dùng chung nhiều bước: registerNewUser
+  data/       Sinh dữ liệu: UserFactory, PayeeFactory (faker), login-invalid.json
+  utils/      Hàm tiện ích: định dạng ngày của ParaBank
 tests/
-  ui/         Các file test theo chức năng: login, logout, register
+  auth.setup.ts   Tạo user dùng chung trước khi chạy test
+  ui/             Test giao diện theo chức năng
+  api/            Test REST API
+  e2e/            Test lai: chuẩn bị bằng API ↔ kiểm tra trên UI, hành trình khách hàng
 docs/
-  testcase_parabank.csv   Danh sách test case (TC01, TC02, ...)
+  testcase_parabank.csv   Danh sách test case (TC01 → TC79)
+  FLAKY.md                Các ca flaky đã điều tra và cách xử lý
+  PHONG-VAN.md            Câu hỏi phỏng vấn kèm ví dụ từ dự án
+  LO-TRINH.md             Lộ trình học 3 tuần
 ```
 
-Dự án dùng mô hình **Page Object Model (POM)**:
+Import trong test dùng path alias (`@fixtures`, `@pages/...`, `@api/...`), khai báo trong [tsconfig.json](tsconfig.json).
 
-- Locator và thao tác trên trang nằm trong Page Object.
-- Assertion (`expect`) nằm trong file test.
+## Cách tổ chức
 
-Nhờ vậy, khi giao diện thay đổi, chỉ cần sửa ở một chỗ.
+- **Page Object Model.** Locator và thao tác nằm trong Page Object. Assertion (`expect`) chỉ nằm trong file test.
+  Page Object có hai loại hàm thao tác:
+  - `submitXxx()`: chỉ gửi yêu cầu và chờ server trả lời, không giả định thành công. Dùng cho test âm.
+  - `xxx()`: thao tác thành công trọn vẹn.
+- **Chuẩn bị bằng API, thao tác và kiểm tra bằng UI.** Dữ liệu tạo qua REST cho nhanh và ổn định. Số dư kiểm tra lại bằng API để chính xác tới từng đồng.
+- **Cô lập dữ liệu ở đơn vị nhỏ nhất mà test kiểm tra:**
+  - **User dùng chung (storageState):** cho các test chỉ đọc hoặc chỉ làm việc trên tài khoản riêng của mình.
+    Fixture `transferAccounts` và `freshAccountId` tạo tài khoản mới (100 mỗi tài khoản) cho từng test.
+  - **User riêng (`newCustomer`):** cho test thay đổi dữ liệu cấp user (Update Contact Info), test mà kết quả phụ
+    thuộc tổng tiền của user (Request Loan), và test có thể làm hỏng dữ liệu user (TC46).
+- **Chạy song song an toàn.** ParaBank lỗi khi chịu tải song song (trùng khóa, hủy giao dịch, trả nhầm trang).
+  Các bước chuẩn bị tự gọi lại khi gặp lỗi đó. Thao tác đang được test thì không tự gọi lại, mà để
+  `retries` chạy lại cả test và báo cáo đánh dấu **flaky**. Chi tiết ở [docs/FLAKY.md](docs/FLAKY.md).
 
 ## Quy ước
 
-- **Tên test:** bắt đầu bằng ID trong `docs/testcase_parabank.csv`, ví dụ `TC01 - ...`. Không đánh số lại ID đã có.
+- **Tên test:** bắt đầu bằng ID trong CSV, ví dụ `TC01 - ...`. Không đánh số lại ID đã có; ID mới thêm vào cuối.
 - **Tag:**
   - `@smoke`: các luồng quan trọng nhất.
   - `@known-bug`: test của bug đã biết.
-- **Dữ liệu test:**
-  - Test đăng ký sinh user mới bằng faker mỗi lần chạy, username là duy nhất, nên các test chạy song song được.
-  - Test login dùng tài khoản mặc định `john` / `demo` có sẵn trong ParaBank.
+- **Known bug:**
+  - Test ghi **hành vi đúng** và được đánh dấu `test.fail()`. Khi ParaBank sửa bug, test chuyển sang fail để nhắc gỡ đánh dấu.
+  - `test.fail()` đặt **sau** bước chuẩn bị, và sau khi xác nhận server đã xử lý yêu cầu (200). Nhờ vậy lỗi
+    chuẩn bị hay lỗi do tải không làm test "pass" vì sai lý do.
+- **Dữ liệu test:** mọi user đều do test tự tạo bằng faker. Test login dùng `john` / `demo` có sẵn trong ParaBank.
 
 ## Known bugs
 
-Hai bug ParaBank tìm được trong quá trình test:
-
-| Test | Bug                                                                        | Kỳ vọng                         |
-| ---- | -------------------------------------------------------------------------- | ------------------------------- |
-| TC41 | Số điện thoại sai định dạng vẫn đăng ký thành công                         | Báo lỗi định dạng số điện thoại |
-| TC43 | Username dài hơn 20 ký tự bị báo sai lỗi _"This username already exists."_ | Báo đúng lỗi độ dài username    |
-
-Các test này được gắn tag `@known-bug` và đánh dấu `test.fail()`. Khi ParaBank sửa bug, test sẽ chuyển sang **fail** để nhắc gỡ đánh dấu.
+| Test | Bug                                                                                      |
+| ---- | ---------------------------------------------------------------------------------------- |
+| TC07 | Mở tài khoản từ tài khoản nguồn số dư 0 vẫn thành công, nguồn bị âm                      |
+| TC10 | Chuyển số âm vẫn thành công, tiền chạy ngược chiều                                       |
+| TC13 | Chuyển sang chính tài khoản nguồn vẫn báo thành công                                     |
+| TC14 | Chuyển quá số dư vẫn thành công, số dư bị âm                                             |
+| TC26 | Bill Pay với số điện thoại 13 chữ số vẫn thành công                                      |
+| TC27 | Bill Pay số âm vẫn thành công, tài khoản nguồn được cộng tiền                            |
+| TC29 | Bill Pay tới số tài khoản không tồn tại vẫn thành công                                   |
+| TC32 | Down payment âm vẫn được duyệt khoản vay, tài khoản nguồn được cộng tiền                 |
+| TC41 | Số điện thoại sai định dạng vẫn đăng ký thành công                                       |
+| TC43 | Username dài hơn 20 ký tự bị báo sai lỗi _"This username already exists."_               |
+| TC46 | Chuyển `10.555` làm mọi trang tài khoản của user lỗi (`Rounding necessary`), API trả 500 |
+| TC47 | Chuyển 0 vẫn báo _Transfer Complete!_                                                    |
+| TC69 | API `createAccount` trả `balance: 0`, số dư thật là 100                                  |
+| TC70 | API `createAccount` với loại tài khoản sai trả 500 thay vì 400                           |
+| TC73 | API `transfer` thiếu `amount` trả 500 thay vì 400                                        |
+| TC77 | Chuyển tiền song song từ cùng một tài khoản: tài khoản nguồn bị trừ thiếu (lost update)  |
