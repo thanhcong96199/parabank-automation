@@ -43,14 +43,14 @@ test.describe('Open New Account', () => {
       },
     },
     async ({ openAccountPage, bankApi }) => {
-      test.fail();
-
       // Arrange: tạo tài khoản rỗng (UI tạo, API rút sạch tiền về tài khoản gốc)
       const sourceAccountId = await openAccountPage.getSelectedFromAccountId();
       const emptyAccountId = await openAccountPage.openAccount('CHECKING', sourceAccountId);
       const initialBalance = await bankApi.getBalance(emptyAccountId);
       await bankApi.transfer(emptyAccountId, sourceAccountId, initialBalance);
       expect(await bankApi.getBalance(emptyAccountId)).toBe(0);
+
+      test.fail();
 
       // Act: mở tài khoản mới, lấy tiền từ tài khoản rỗng
       await openAccountPage.goto();

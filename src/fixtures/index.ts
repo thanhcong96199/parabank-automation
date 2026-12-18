@@ -5,8 +5,14 @@ import { AccountsOverviewPage } from '../pages/AccountsOverviewPage';
 import { User } from '../data/UserFactory';
 import { OpenAccountPage } from '../pages/OpenAccountPage';
 import { BankApi } from '../api/BankApi';
+import { TransferFundsPage } from '../pages/TransferFundsPage';
 
 export const AUTH_FILE = 'playwright/.auth/user.json';
+
+type TransferAccounts = {
+  fromAccountId: string;
+  toAccountId: string;
+};
 
 type Pages = {
   loginPage: LoginPage;
@@ -16,6 +22,13 @@ type Pages = {
   loggedInPage: AccountsOverviewPage;
   openAccountPage: OpenAccountPage;
   bankApi: BankApi;
+  transferFundsPage: TransferFundsPage;
+  transferAccounts: TransferAccounts;
+};
+
+const newAccountType = {
+  CHECKING: 0,
+  SAVINGS: 1,
 };
 
 export const test = base.extend<Pages>({
@@ -66,6 +79,25 @@ export const test = base.extend<Pages>({
   },
   bankApi: async ({ request }, use) => {
     await use(new BankApi(request));
+  },
+  transferFundsPage: async ({ page }, use) => {
+    await use(new TransferFundsPage(page));
+  },
+  transferAccounts: async ({ bankApi, openAccountPage }, use) => {
+    await openAccountPage.goto();
+    const sourceId = await openAccountPage.getSelectedFromAccountId();
+    const { customerId } = await bankApi.getAccount(sourceId);
+    const { id: newAccountIdOne } = await bankApi.createAccount(
+      customerId,
+      newAccountType.CHECKING,
+      sourceId,
+    );
+    const { id: newAccountIdTwo } = await bankApi.createAccount(
+      customerId,
+      newAccountType.CHECKING,
+      sourceId,
+    );
+    await use({ fromAccountId: String(newAccountIdOne), toAccountId: String(newAccountIdTwo) });
   },
 });
 

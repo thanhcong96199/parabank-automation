@@ -31,9 +31,27 @@ export class BankApi {
   async transfer(fromAccountId: string, toAccountId: string, amount: number) {
     const response = await this.request.post('services/bank/transfer', {
       params: { fromAccountId, toAccountId, amount },
+      headers: { Accept: 'application/json' },
     });
     if (!response.ok()) {
       throw new Error(`Transfer ${fromAccountId} → ${toAccountId} thất bại: ${response.status()}`);
     }
+  }
+
+  async createAccount(customerId: string | number, type: number, fromAccountId: string | number) {
+    let status = 0;
+    // ParaBank trả 400 khi nhiều request tạo tài khoản chạy cùng lúc → thử lại
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const response = await this.request.post('services/bank/createAccount', {
+        params: { customerId, newAccountType: type, fromAccountId },
+        headers: { Accept: 'application/json' },
+      });
+      if (response.ok()) return (await response.json()) as Account;
+
+      status = response.status();
+      if (status !== 400) break;
+      await new Promise((resolve) => setTimeout(resolve, 100 * attempt));
+    }
+    throw new Error(`create account thất bại: ${status}`);
   }
 }

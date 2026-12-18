@@ -38,6 +38,14 @@ export class AccountsOverviewPage {
     return this.accountOverviewTable.getByRole('link', { name: accountId, exact: true });
   }
 
+  availableAmountCell(accountId: string): Locator {
+    return this.accountOverviewTable
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('link', { name: accountId, exact: true }) })
+      .getByRole('cell')
+      .nth(2);
+  }
+
   async logout() {
     await this.logoutLink.click();
   }
