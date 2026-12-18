@@ -70,6 +70,12 @@ jobs:
           done
           echo "ParaBank không khởi động được sau 120 giây"
           exit 1
+      - name: Initialize ParaBank database
+        # Image parabank (bản 18/12/2026) khởi động với database rỗng (thiếu bảng Sequence) → mọi thao tác
+        # ghi đều lỗi. Gọi initializeDB (giống nút Initialize ở trang Admin) để tạo bảng và dữ liệu mẫu.
+        # Chỉ làm với ParaBank trong container, không đụng tới môi trường đặt qua secret BASE_URL.
+        if: env.BASE_URL == 'http://localhost:8080/parabank/'
+        run: curl -sf -X POST "${BASE_URL}services/bank/initializeDB"
       - name: Run tests
         run: npx playwright test --shard=${{ matrix.shard }}/2
       - name: Upload blob report

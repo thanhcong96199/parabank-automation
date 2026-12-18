@@ -43,6 +43,14 @@ docker start parabank                                          # các lần sau
 docker stop parabank                                           # tắt khi không dùng
 ```
 
+Image `parasoft/parabank` từ bản ngày 18/12/2026 khởi động với database rỗng: đăng ký báo _"An internal error has
+occurred"_ và log server có `object not found: SEQUENCE`. Sau khi tạo container mới, khởi tạo database một lần
+(lệnh này cũng xóa dữ liệu cũ về dữ liệu mẫu):
+
+```bash
+curl -X POST http://localhost:8080/parabank/services/bank/initializeDB
+```
+
 ParaBank chạy tại http://localhost:8080/parabank/.
 
 ## Chạy test
