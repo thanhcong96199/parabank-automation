@@ -41,15 +41,24 @@ export default defineConfig({
     },
 
     {
+      // Test REST API: không mở trình duyệt, chỉ dùng fixture `request`
+      name: 'api',
+      testMatch: /api\/.*\.spec\.ts/,
+      dependencies: ['setup'],
+    },
+
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: /api\//,
       dependencies: ['setup'],
-      // không có grep → chạy toàn bộ
+      // không có grep → chạy toàn bộ test giao diện
     },
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      testIgnore: /api\//,
       grep: /@smoke/, // chỉ chạy test có @smoke trong tên
       dependencies: ['setup'],
     },
@@ -57,6 +66,7 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      testIgnore: /api\//,
       grep: /@smoke/, // chỉ chạy test có @smoke trong tên
       dependencies: ['setup'],
     },

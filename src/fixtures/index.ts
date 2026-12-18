@@ -1,3 +1,4 @@
+import fs from 'fs';
 import { test as base, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { RegisterPage } from '../pages/RegisterPage';
@@ -5,6 +6,7 @@ import { AccountsOverviewPage } from '../pages/AccountsOverviewPage';
 import { User } from '../data/UserFactory';
 import { OpenAccountPage } from '../pages/OpenAccountPage';
 import { BankApi } from '../api/BankApi';
+import { ACCOUNT_TYPE } from '../api/schemas';
 import { TransferFundsPage } from '../pages/TransferFundsPage';
 import { BillPayPage } from '../pages/BillPayPage';
 import { RequestLoanPage } from '../pages/RequestLoanPage';
@@ -12,6 +14,8 @@ import { FindTransactionsPage } from '../pages/FindTransactionsPage';
 import { UpdateProfilePage } from '../pages/UpdateProfilePage';
 
 export const AUTH_FILE = 'playwright/.auth/user.json';
+/** Username/password của user dùng chung, do auth.setup ghi ra (để test API đăng nhập bằng REST). */
+export const CREDENTIALS_FILE = 'playwright/.auth/credentials.json';
 
 type TransferAccounts = {
   fromAccountId: string;
@@ -19,6 +23,13 @@ type TransferAccounts = {
 };
 
 /** User vừa đăng ký, đang đăng nhập trên `page` của test, kèm id khách hàng và tài khoản mặc định. */
+/** User dùng chung (do auth.setup tạo), đăng nhập qua REST — dành cho test API. */
+export type ApiUser = {
+  customerId: string;
+  /** Tài khoản đầu tiên của user, dùng làm nguồn tiền khi tạo tài khoản mới. */
+  defaultAccountId: string;
+};
+
 export type NewCustomer = User & {
   customerId: string;
   accountId: string;
@@ -40,11 +51,8 @@ type Pages = {
   updateProfilePage: UpdateProfilePage;
   freshAccountId: string;
   newCustomer: NewCustomer;
-};
-
-const newAccountType = {
-  CHECKING: 0,
-  SAVINGS: 1,
+  apiUser: ApiUser;
+  apiAccountPair: TransferAccounts;
 };
 
 /**
@@ -61,7 +69,7 @@ async function openFreshAccounts(
   const { customerId } = await bankApi.getAccount(sourceId);
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
-    const { id } = await bankApi.createAccount(customerId, newAccountType.CHECKING, sourceId);
+    const { id } = await bankApi.createAccount(customerId, ACCOUNT_TYPE.CHECKING, sourceId);
     ids.push(String(id));
   }
   return ids;
@@ -136,6 +144,23 @@ export const test = base.extend<Pages>({
     const { id: customerId } = await bankApi.login(user.username, user.password);
     const [account] = await bankApi.getAccounts(String(customerId));
     await use({ ...user, customerId: String(customerId), accountId: String(account.id) });
+  },
+  apiUser: async ({ bankApi }, use) => {
+    const { username, password } = JSON.parse(fs.readFileSync(CREDENTIALS_FILE, 'utf-8')) as {
+      username: string;
+      password: string;
+    };
+    const { id } = await bankApi.login(username, password);
+    const [defaultAccount] = await bankApi.getAccounts(String(id));
+    await use({ customerId: String(id), defaultAccountId: String(defaultAccount.id) });
+  },
+  /** 2 tài khoản mới (100 mỗi tài khoản) của user dùng chung, tạo hoàn toàn bằng API. */
+  apiAccountPair: async ({ bankApi, apiUser }, use) => {
+    const create = () =>
+      bankApi.createAccount(apiUser.customerId, ACCOUNT_TYPE.CHECKING, apiUser.defaultAccountId);
+    const from = await create();
+    const to = await create();
+    await use({ fromAccountId: String(from.id), toAccountId: String(to.id) });
   },
   billPayPage: async ({ page }, use) => {
     await use(new BillPayPage(page));

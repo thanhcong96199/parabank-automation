@@ -12,6 +12,7 @@
     "test:ui": "playwright test --ui",
     "test:smoke": "playwright test --grep @smoke",
     "test:stable": "playwright test --grep-invert @known-bug",
+    "test:api": "playwright test --project=api",
     "report": "playwright show-report",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -42,6 +43,7 @@
     "eslint-plugin-playwright": "^2.12.2",
     "prettier": "3.10.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "zod": "^4.6.7"
   }
 }
