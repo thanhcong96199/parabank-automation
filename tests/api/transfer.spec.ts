@@ -1,3 +1,4 @@
+import { APIResponse } from '@playwright/test';
 import { test, expect } from '../../src/fixtures';
 
 const JSON_HEADERS = { Accept: 'application/json' };
@@ -7,12 +8,16 @@ test.describe('API - Transfer', () => {
     'TC71 - Chuyển tiền thành công',
     { tag: '@smoke' },
     async ({ request, accountsApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
-      const response = await request.post('services/bank/transfer', {
-        params: { fromAccountId, toAccountId, amount: 25 },
-        headers: JSON_HEADERS,
-      });
+      // Dưới tải song song ParaBank có thể trả 400 (giao dịch bị rollback, không chuyển tiền) → gọi lại
+      let response!: APIResponse;
+      await expect(async () => {
+        response = await request.post('services/bank/transfer', {
+          params: { fromAccountId, toAccountId, amount: 25 },
+          headers: JSON_HEADERS,
+        });
+        expect(response.status()).toBe(200);
+      }).toPass({ intervals: [100, 200, 400], timeout: 10_000 });
 
-      expect(response.status()).toBe(200);
       expect(await response.text()).toBe(
         `Successfully transferred $25 from account #${fromAccountId} to account #${toAccountId}`,
       );

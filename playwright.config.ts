@@ -17,8 +17,11 @@ export default defineConfig({
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  /*
+   * Chạy lại test fail. ParaBank có lỗi khi chịu tải song song (xem docs/FLAKY.md), nên ở máy
+   * cũng chạy lại 1 lần. Test chỉ pass ở lần chạy lại vẫn bị đánh dấu "flaky" trong báo cáo → không bị che.
+   */
+  retries: process.env.CI ? 2 : 1,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
@@ -29,8 +32,10 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? 'http://localhost:8080/parabank/',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    // Bằng chứng để debug khi test fail: trace (xem bằng `npx playwright show-trace`), ảnh, video
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */

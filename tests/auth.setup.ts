@@ -1,10 +1,9 @@
 import fs from 'fs';
-import { AUTH_FILE, CREDENTIALS_FILE, expect, test as setup } from '../src/fixtures';
+import { AUTH_FILE, CREDENTIALS_FILE, test as setup } from '../src/fixtures';
+import { registerNewUser } from '../src/flows/registerNewUser';
 
-setup('Setup storageState', async ({ page, registerPage }) => {
-  await registerPage.goto();
-  const user = await registerPage.register();
-  await expect(registerPage.successMessage).toBeVisible();
+setup('Setup storageState', async ({ page, customersApi }) => {
+  const { user } = await registerNewUser(page, customersApi);
   await page.context().storageState({
     path: AUTH_FILE,
   });

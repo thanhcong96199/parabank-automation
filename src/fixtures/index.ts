@@ -9,6 +9,7 @@ import { AccountsApi } from '../api/AccountsApi';
 import { CustomersApi } from '../api/CustomersApi';
 import { ACCOUNT_TYPE } from '../api/schemas';
 import { TransferFundsPage } from '../pages/TransferFundsPage';
+import { registerNewUser } from '../flows/registerNewUser';
 import { BillPayPage } from '../pages/BillPayPage';
 import { RequestLoanPage } from '../pages/RequestLoanPage';
 import { FindTransactionsPage } from '../pages/FindTransactionsPage';
@@ -58,20 +59,22 @@ type Pages = {
 };
 
 /**
- * Tạo một tài khoản CHECKING mới (số dư 100) cho user đang đăng nhập, lấy tiền từ tài khoản
- * mặc định của user đó. Mỗi test có tài khoản riêng → không ảnh hưởng số dư của test khác.
+ * Tạo các tài khoản CHECKING mới (100 mỗi tài khoản) cho user dùng chung, lấy tiền từ tài khoản
+ * mặc định. Làm hoàn toàn bằng API: nhanh và không phụ thuộc trang Open Account.
+ * Mỗi test có tài khoản riêng → không ảnh hưởng số dư của test khác.
  */
 async function openFreshAccounts(
   accountsApi: AccountsApi,
-  openAccountPage: OpenAccountPage,
+  apiUser: ApiUser,
   count: number,
 ): Promise<string[]> {
-  await openAccountPage.goto();
-  const sourceId = await openAccountPage.getSelectedFromAccountId();
-  const { customerId } = await accountsApi.getAccount(sourceId);
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
-    const { id } = await accountsApi.createAccount(customerId, ACCOUNT_TYPE.CHECKING, sourceId);
+    const { id } = await accountsApi.createAccount(
+      apiUser.customerId,
+      ACCOUNT_TYPE.CHECKING,
+      apiUser.defaultAccountId,
+    );
     ids.push(String(id));
   }
   return ids;
@@ -87,18 +90,11 @@ export const test = base.extend<Pages>({
   accountsOverviewPage: async ({ page }, use) => {
     await use(new AccountsOverviewPage(page));
   },
-  testUser: async ({ browser }, use) => {
+  testUser: async ({ browser, customersApi }, use) => {
     const context = await browser.newContext();
     try {
-      const page = await context.newPage();
-
-      const registerPage = new RegisterPage(page);
-      await registerPage.goto();
-      const userData = await registerPage.register();
-
-      await expect(registerPage.successMessage).toBeVisible();
-
-      await use(userData);
+      const { user } = await registerNewUser(await context.newPage(), customersApi);
+      await use(user);
     } finally {
       await context.close();
     }
@@ -132,23 +128,18 @@ export const test = base.extend<Pages>({
   transferFundsPage: async ({ page }, use) => {
     await use(new TransferFundsPage(page));
   },
-  transferAccounts: async ({ accountsApi, openAccountPage }, use) => {
-    const [fromAccountId, toAccountId] = await openFreshAccounts(accountsApi, openAccountPage, 2);
+  transferAccounts: async ({ accountsApi, apiUser }, use) => {
+    const [fromAccountId, toAccountId] = await openFreshAccounts(accountsApi, apiUser, 2);
     await use({ fromAccountId, toAccountId });
   },
-  freshAccountId: async ({ accountsApi, openAccountPage }, use) => {
-    const [accountId] = await openFreshAccounts(accountsApi, openAccountPage, 1);
+  freshAccountId: async ({ accountsApi, apiUser }, use) => {
+    const [accountId] = await openFreshAccounts(accountsApi, apiUser, 1);
     await use(accountId);
   },
   newCustomer: async ({ page, customersApi }, use) => {
-    const registerPage = new RegisterPage(page);
-    await registerPage.goto();
-    const user = await registerPage.register();
-    await expect(registerPage.successMessage).toBeVisible();
-
-    const { id: customerId } = await customersApi.login(user.username, user.password);
-    const [account] = await customersApi.getAccounts(String(customerId));
-    await use({ ...user, customerId: String(customerId), accountId: String(account.id) });
+    const { user, customer } = await registerNewUser(page, customersApi);
+    const [account] = await customersApi.getAccounts(String(customer.id));
+    await use({ ...user, customerId: String(customer.id), accountId: String(account.id) });
   },
   apiUser: async ({ customersApi }, use) => {
     const { username, password } = JSON.parse(fs.readFileSync(CREDENTIALS_FILE, 'utf-8')) as {
@@ -161,15 +152,8 @@ export const test = base.extend<Pages>({
   },
   /** 2 tài khoản mới (100 mỗi tài khoản) của user dùng chung, tạo hoàn toàn bằng API. */
   apiAccountPair: async ({ accountsApi, apiUser }, use) => {
-    const create = () =>
-      accountsApi.createAccount(
-        apiUser.customerId,
-        ACCOUNT_TYPE.CHECKING,
-        apiUser.defaultAccountId,
-      );
-    const from = await create();
-    const to = await create();
-    await use({ fromAccountId: String(from.id), toAccountId: String(to.id) });
+    const [fromAccountId, toAccountId] = await openFreshAccounts(accountsApi, apiUser, 2);
+    await use({ fromAccountId, toAccountId });
   },
   billPayPage: async ({ page }, use) => {
     await use(new BillPayPage(page));
