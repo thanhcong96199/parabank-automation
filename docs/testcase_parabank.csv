@@ -72,13 +72,16 @@ Error!
 An internal error has occurred and has been logged.","Thống báo lỗi:
 Error!
 An internal error has occurred and has been logged.",,Medium,Negative,Yes
-TC12,Transfer funds,Chuyển tiền với amount là chữ số,Đã đăng nhập ,"1. Mở trang transfer funds
+TC12,Transfer funds,Chuyển tiền với amount là chữ,Đã đăng nhập ,"1. Mở trang transfer funds
 2. Điền giá trị amount không hợp lệ ( chữ số)
 3. Chọn tài fromAccount
 4. Chọn toAccount khác fromAccount
-5. Click vào button Transfer","amount: abcd
-fromAccount: 13344
-toAccount: 17562",Thành công,Không chuyển tiền; hiện thông báo lỗi; số dư 2 tài khoản không đổi,Bug: transfer funds vẫn thành công khi sai định dạng amount,Medium,Negative,Yes
+5. Click vào button Transfer","amount: abcd / 12cd
+fromAccount: ${tài khoản mới}
+toAccount: ${tài khoản mới}","Thông báo lỗi:
+Error!
+An internal error has occurred and has been logged.
+Số dư 2 tài khoản không đổi",Không chuyển tiền; hiện thông báo lỗi; số dư 2 tài khoản không đổi,,Medium,Negative,Yes
 TC13,Transfer funds,"Chuyển tiền với fromAccount, toAccount trùng nhau",Đã đăng nhập ,"1. Mở trang transfer funds
 2. Điền giá trị amount hợp lệ 
 3. Chọn tài fromAccount
@@ -367,16 +370,16 @@ Your new account number: ${tài khoản mới}",Không duyệt khoản vay; hi�
 TC33,Request Loan,Request loan - Account không đủ số dư,"Đã đăng nhập 
 Account không đủ số dư","1. Mở trang Request Loan
 2. Nhập giá trị của  Loan Amount với giá trị hợp lệ
-3. Nhập giá trị của  Down Payment với giá trị hợp lệ nhưng lớn hơn Loan Amount
+3. Nhập Down Payment lớn hơn số dư của tài khoản nguồn
 4. Click button apply now",Loan Amount/Down payment: 1000/ 2000,"Thông báo lỗi:
 Loan Provider:        Wealth Securities Dynamic Loans (WSDL)
 Date:        ${ngày tạo request}
 Status:        Denied
-We cannot grant a loan in that amount with your available funds.","Thông báo lỗi:
+You do not have sufficient funds for the given down payment.","Thông báo lỗi:
 Loan Provider:        Wealth Securities Dynamic Loans (WSDL)
 Date:        ${ngày tạo request}
 Status:        Denied
-We cannot grant a loan in that amount with your available funds.",,Medium,Negative,Yes
+You do not have sufficient funds for the given down payment.",,Medium,Negative,Yes
 TC34,Request Loan,Tạo request loan thành công,"Đã đăng nhập 
 - Tài khoản Loan Amount phải đủ tiền","1. Mở trang Request Loan
 2. Nhập giá trị của  Loan Amount với giá trị hợp lệ
@@ -528,3 +531,49 @@ TC45,Open New Account,Mở tài khoản SAVINGS thành công,Đã đăng nhập,
 4. Click vào button OPEN NEW ACCOUNT",SAVINGS,"Account Opened!
 Congratulations, your account is now open.
 Your new account number: ${tài khoản mới vừa tạo}",Hiện Account Opened! và một số tài khoản mới,,Medium,Positive,Yes
+TC46,Transfer funds,Chuyển tiền với amount có 3 chữ số thập phân,Đã đăng nhập (user riêng),"1. Mở trang transfer funds
+2. Nhập amount 10.555
+3. Chọn fromAccount, toAccount khác nhau
+4. Click Transfer",amount: 10.555,"Transfer Complete! Sau đó API GET account trả 500, các trang liệt kê tài khoản báo lỗi (ArithmeticException: Rounding necessary)",Không chuyển tiền; hiện thông báo lỗi; số dư không đổi,Bug: amount 3 chữ số thập phân làm hỏng dữ liệu tài khoản của user,High,Negative,Yes
+TC47,Transfer funds,Chuyển tiền với amount bằng 0,Đã đăng nhập,"1. Mở trang transfer funds
+2. Nhập amount 0
+3. Chọn fromAccount, toAccount khác nhau
+4. Click Transfer",amount: 0,Transfer Complete! $0.00 has been transferred...,Không chuyển tiền; hiện thông báo lỗi,Bug: chuyển 0 vẫn báo thành công,Low,Negative,Yes
+TC48,Request Loan,Request loan - khoản vay quá lớn so với tổng tiền hiện có,"Đã đăng nhập (user mới, tài khoản 515.50)","1. Mở trang Request Loan
+2. Nhập Loan Amount 100000, Down Payment 10
+3. Click Apply Now",Loan Amount/Down payment: 100000/10,"Status: Denied
+We cannot grant a loan in that amount with your available funds.","Status: Denied
+We cannot grant a loan in that amount with your available funds.",,Medium,Negative,Yes
+TC49,Find Transactions,Tìm giao dịch theo số tiền,Đã đăng nhập; tài khoản có giao dịch chuyển 37,"1. Mở trang Find Transactions
+2. Chọn tài khoản
+3. Nhập amount 37
+4. Click Find Transactions (Find by Amount)",amount: 37,"Hiện 1 dòng Funds Transfer Sent, Debit $37.00","Hiện 1 dòng Funds Transfer Sent, Debit $37.00",,High,Positive,Yes
+TC50,Find Transactions,Tìm giao dịch theo mã giao dịch,Đã đăng nhập; biết mã giao dịch,"1. Mở trang Find Transactions
+2. Chọn tài khoản
+3. Nhập Transaction ID
+4. Click Find Transactions (Find by Transaction ID)",Transaction ID: ${mã giao dịch},Hiện đúng 1 giao dịch,Hiện đúng 1 giao dịch,,Medium,Positive,Yes
+TC51,Find Transactions,Tìm giao dịch theo ngày,Đã đăng nhập; tài khoản có 2 giao dịch hôm nay,"1. Mở trang Find Transactions
+2. Chọn tài khoản
+3. Nhập ngày MM-DD-YYYY
+4. Click Find Transactions (Find by Date)",Date: ${hôm nay},Hiện 2 giao dịch của ngày đó,Hiện 2 giao dịch của ngày đó,,Medium,Positive,Yes
+TC52,Find Transactions,Tìm giao dịch theo khoảng ngày,Đã đăng nhập; tài khoản có 2 giao dịch hôm nay,"1. Mở trang Find Transactions
+2. Chọn tài khoản
+3. Nhập From/To date
+4. Click Find Transactions (Date Range)",From/To: ${hôm nay},Hiện 2 giao dịch,Hiện 2 giao dịch,,Medium,Positive,Yes
+TC53,Find Transactions,Tìm giao dịch không có kết quả,Đã đăng nhập,"1. Mở trang Find Transactions
+2. Chọn tài khoản
+3. Nhập amount 777
+4. Click Find Transactions (Find by Amount)",amount: 777,Hiện bảng Transaction Results rỗng,Hiện bảng Transaction Results rỗng,,Low,Negative,Yes
+TC54,Find Transactions,Nhập mã giao dịch sai định dạng,Đã đăng nhập,"1. Nhập Transaction ID: abc
+2. Click Find Transactions",Transaction ID: abc,Invalid transaction ID,Invalid transaction ID,,Low,Negative,Yes
+TC55,Find Transactions,Nhập ngày sai định dạng,Đã đăng nhập,"1. Nhập Date: 2026/12/18
+2. Click Find Transactions",Date: 2026/12/18,Invalid date format,Invalid date format,,Low,Negative,Yes
+TC56,Find Transactions,Nhập số tiền sai định dạng,Đã đăng nhập,"1. Nhập Amount: abc
+2. Click Find Transactions",Amount: abc,Invalid amount,Invalid amount,,Low,Negative,Yes
+TC57,Update Contact Info,Cập nhật địa chỉ và số điện thoại thành công,Đã đăng nhập (user riêng),"1. Mở trang Update Contact Info
+2. Sửa City, Phone
+3. Click Update Profile
+4. Mở lại trang","City, Phone: ${ngẫu nhiên}",Profile Updated; API và form hiển thị dữ liệu mới,Profile Updated; API và form hiển thị dữ liệu mới,Ghi chú: request update gửi kèm username/password trên URL (rủi ro bảo mật),High,Positive,Yes
+TC58,Update Contact Info,Xóa trắng các trường bắt buộc,Đã đăng nhập (user riêng),"1. Mở trang Update Contact Info
+2. Xóa First/Last name, Address, City, State, Zip Code
+3. Click Update Profile",,"Hiện 6 lỗi ""... is required.""; dữ liệu không đổi","Hiện 6 lỗi ""... is required.""; dữ liệu không đổi",,Medium,Negative,Yes

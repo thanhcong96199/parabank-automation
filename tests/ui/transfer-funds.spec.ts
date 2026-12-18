@@ -27,7 +27,7 @@ test.describe('Transfer funds', () => {
   });
 
   test(
-    'TC10 - Chuyển tiền voi amount am',
+    'TC10 - Chuyển tiền với amount âm',
     {
       tag: '@known-bug',
       annotation: {
@@ -63,21 +63,23 @@ test.describe('Transfer funds', () => {
     expect(await bankApi.getBalance(fromAccountId)).toBe(100);
   });
 
-  test('TC12 - Chuyển tiền với amount là chữ', async ({
-    transferFundsPage,
-    transferAccounts,
-    bankApi,
-  }) => {
-    await transferFundsPage.goto();
-    const { fromAccountId, toAccountId } = transferAccounts;
+  for (const amount of ['abcd', '12cd']) {
+    test(`TC12 - Chuyển tiền với amount là chữ (${amount})`, async ({
+      transferFundsPage,
+      transferAccounts,
+      bankApi,
+    }) => {
+      await transferFundsPage.goto();
+      const { fromAccountId, toAccountId } = transferAccounts;
 
-    await transferFundsPage.submitTransfer('12cd', fromAccountId, toAccountId);
+      await transferFundsPage.submitTransfer(amount, fromAccountId, toAccountId);
 
-    await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
-    await expect(transferFundsPage.errorMessage).toBeVisible();
-    expect(await bankApi.getBalance(toAccountId)).toBe(100);
-    expect(await bankApi.getBalance(fromAccountId)).toBe(100);
-  });
+      await expect(transferFundsPage.errorMessage).toBeVisible();
+      await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
+      expect(await bankApi.getBalance(toAccountId)).toBe(100);
+      expect(await bankApi.getBalance(fromAccountId)).toBe(100);
+    });
+  }
 
   test(
     'TC13 - Chuyển tiền với fromAccount, toAccount trùng nhau',
@@ -148,5 +150,55 @@ test.describe('Transfer funds', () => {
     await expect(accountsOverviewPage.accountLink(toAccountId)).toBeVisible();
 
     await expect(accountsOverviewPage.availableAmountCell(fromAccountId)).toHaveText('$50.00');
+    await expect(accountsOverviewPage.availableAmountCell(toAccountId)).toHaveText('$150.00');
   });
+
+  test(
+    'TC47 - Amount bằng 0',
+    {
+      tag: '@known-bug',
+      annotation: { type: 'bug', description: 'Chuyển 0 vẫn báo Transfer Complete! $0.00' },
+    },
+    async ({ transferFundsPage, transferAccounts }) => {
+      test.fail();
+      await transferFundsPage.goto();
+      const { fromAccountId, toAccountId } = transferAccounts;
+
+      await transferFundsPage.submitTransfer('0', fromAccountId, toAccountId);
+
+      await expect(transferFundsPage.errorMessage).toBeVisible();
+      await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
+    },
+  );
+});
+
+/**
+ * TC46 dùng user RIÊNG: sau khi chuyển 10.555, mọi trang liệt kê tài khoản của user đó lỗi
+ * "ArithmeticException: Rounding necessary". Nếu dùng user chung, mọi test khác sẽ hỏng theo.
+ */
+test.describe('Transfer funds - user riêng', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test(
+    'TC46 - Amount có 3 chữ số thập phân',
+    {
+      tag: '@known-bug',
+      annotation: {
+        type: 'bug',
+        description:
+          'Chuyển 10.555 vẫn thành công; sau đó API đọc tài khoản trả 500 và các trang tài khoản báo lỗi',
+      },
+    },
+    async ({ newCustomer, transferFundsPage, bankApi }) => {
+      const { id } = await bankApi.createAccount(newCustomer.customerId, 0, newCustomer.accountId);
+      const toAccountId = String(id);
+
+      test.fail();
+      await transferFundsPage.goto();
+      await transferFundsPage.submitTransfer('10.555', newCustomer.accountId, toAccountId);
+
+      expect(await bankApi.getBalance(newCustomer.accountId)).toBe(415.5);
+      await expect(transferFundsPage.errorMessage).toBeVisible();
+    },
+  );
 });

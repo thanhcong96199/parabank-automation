@@ -38,12 +38,21 @@ export class AccountsOverviewPage {
     return this.accountOverviewTable.getByRole('link', { name: accountId, exact: true });
   }
 
-  availableAmountCell(accountId: string): Locator {
+  /** Dòng của một tài khoản trong bảng (so khớp đúng số tài khoản, không phải chuỗi con). */
+  accountRow(accountId: string): Locator {
     return this.accountOverviewTable
       .getByRole('row')
-      .filter({ has: this.page.getByRole('link', { name: accountId, exact: true }) })
-      .getByRole('cell')
-      .nth(2);
+      .filter({ has: this.page.getByRole('link', { name: accountId, exact: true }) });
+  }
+
+  /** Cột Balance* của tài khoản. */
+  balanceCell(accountId: string): Locator {
+    return this.accountRow(accountId).getByRole('cell').nth(1);
+  }
+
+  /** Cột Available Amount của tài khoản. */
+  availableAmountCell(accountId: string): Locator {
+    return this.accountRow(accountId).getByRole('cell').nth(2);
   }
 
   async logout() {
