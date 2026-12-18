@@ -5,8 +5,8 @@ const JSON_HEADERS = { Accept: 'application/json' };
 const AMOUNT = 42;
 
 test.describe('API - Transactions', () => {
-  test.beforeEach(async ({ bankApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
-    await bankApi.transfer(fromAccountId, toAccountId, AMOUNT);
+  test.beforeEach(async ({ accountsApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
+    await accountsApi.transfer(fromAccountId, toAccountId, AMOUNT);
   });
 
   test('TC74 - Lịch sử giao dịch ghi nhận cả 2 phía của lần chuyển tiền', async ({
@@ -43,10 +43,10 @@ test.describe('API - Transactions', () => {
 
   test('TC75 - Lấy một giao dịch theo id', async ({
     request,
-    bankApi,
+    accountsApi,
     apiAccountPair: { fromAccountId },
   }) => {
-    const [first] = await bankApi.getTransactions(fromAccountId);
+    const [first] = await accountsApi.getTransactions(fromAccountId);
 
     const response = await request.get(`services/bank/transactions/${first.id}`, {
       headers: JSON_HEADERS,

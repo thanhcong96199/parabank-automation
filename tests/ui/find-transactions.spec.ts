@@ -1,6 +1,6 @@
 import { test, expect, AUTH_FILE } from '../../src/fixtures';
 import { Locator } from '@playwright/test';
-import { Transaction } from '../../src/api/BankApi';
+import { Transaction } from '../../src/api/schemas';
 import { FindTransactionsPage } from '../../src/pages/FindTransactionsPage';
 import { toParabankDate } from '../../src/utils/date';
 
@@ -17,10 +17,10 @@ const TRANSFER_AMOUNT = 37;
 test.describe('Find Transactions', () => {
   let sentTransaction: Transaction;
 
-  test.beforeEach(async ({ transferAccounts, bankApi, findTransactionsPage }) => {
+  test.beforeEach(async ({ transferAccounts, accountsApi, findTransactionsPage }) => {
     const { fromAccountId, toAccountId } = transferAccounts;
-    await bankApi.transfer(fromAccountId, toAccountId, TRANSFER_AMOUNT);
-    const transactions = await bankApi.getTransactions(fromAccountId);
+    await accountsApi.transfer(fromAccountId, toAccountId, TRANSFER_AMOUNT);
+    const transactions = await accountsApi.getTransactions(fromAccountId);
     sentTransaction = transactions.find((t) => t.description === 'Funds Transfer Sent')!;
     expect(sentTransaction.amount).toBe(TRANSFER_AMOUNT);
 

@@ -12,7 +12,7 @@ test.describe('Update Contact Info', () => {
   test('TC57 - Cập nhật địa chỉ và số điện thoại thành công', async ({
     updateProfilePage,
     newCustomer,
-    bankApi,
+    customersApi,
   }) => {
     const city = faker.location.city();
     const phone = faker.string.numeric(10);
@@ -20,7 +20,7 @@ test.describe('Update Contact Info', () => {
     await updateProfilePage.updateProfile({ city, phone });
 
     await expect(updateProfilePage.resultTitle).toBeVisible();
-    const customer = await bankApi.getCustomer(newCustomer.customerId);
+    const customer = await customersApi.getCustomer(newCustomer.customerId);
     expect(customer.address.city).toBe(city);
     expect(customer.phoneNumber).toBe(phone);
 
@@ -33,7 +33,7 @@ test.describe('Update Contact Info', () => {
   test('TC58 - Xóa trắng các trường bắt buộc', async ({
     updateProfilePage,
     newCustomer,
-    bankApi,
+    customersApi,
   }) => {
     const required: Record<RequiredProfileField, string> = {
       firstName: 'First name is required.',
@@ -52,7 +52,7 @@ test.describe('Update Contact Info', () => {
       await expect(updateProfilePage.requiredErrors[field]).toHaveText(required[field]);
     }
     await expect(updateProfilePage.resultTitle).toBeHidden();
-    expect((await bankApi.getCustomer(newCustomer.customerId)).firstName).toBe(
+    expect((await customersApi.getCustomer(newCustomer.customerId)).firstName).toBe(
       newCustomer.firstName,
     );
   });

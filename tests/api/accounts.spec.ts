@@ -43,9 +43,9 @@ test.describe('API - Accounts', () => {
     test(`TC68 - Tạo tài khoản ${type} và trừ 100 từ tài khoản nguồn`, async ({
       request,
       apiUser,
-      bankApi,
+      accountsApi,
     }) => {
-      const sourceBefore = await bankApi.getBalance(apiUser.defaultAccountId);
+      const sourceBefore = await accountsApi.getBalance(apiUser.defaultAccountId);
 
       // ParaBank trả 400 khi nhiều request tạo tài khoản chạy đồng thời (lỗi đã biết, không tạo
       // tài khoản nào) → gọi lại tới khi được 200 thay vì để test chập chờn
@@ -65,9 +65,9 @@ test.describe('API - Accounts', () => {
       const account = AccountSchema.parse(await response.json());
       expect(account.type).toBe(type);
       expect(String(account.customerId)).toBe(apiUser.customerId);
-      expect(await bankApi.getBalance(String(account.id))).toBe(100);
+      expect(await accountsApi.getBalance(String(account.id))).toBe(100);
       // Tài khoản nguồn dùng chung, test khác cũng rút tiền song song → chỉ chắc chắn đã giảm ít nhất 100
-      expect(await bankApi.getBalance(apiUser.defaultAccountId)).toBeLessThanOrEqual(
+      expect(await accountsApi.getBalance(apiUser.defaultAccountId)).toBeLessThanOrEqual(
         sourceBefore - 100,
       );
     });
@@ -82,13 +82,13 @@ test.describe('API - Accounts', () => {
         description: 'createAccount trả balance 0 trong khi số dư thật của tài khoản mới là 100',
       },
     },
-    async ({ bankApi, apiUser }) => {
-      const account = await bankApi.createAccount(
+    async ({ accountsApi, apiUser }) => {
+      const account = await accountsApi.createAccount(
         apiUser.customerId,
         ACCOUNT_TYPE.CHECKING,
         apiUser.defaultAccountId,
       );
-      expect(await bankApi.getBalance(String(account.id))).toBe(100);
+      expect(await accountsApi.getBalance(String(account.id))).toBe(100);
 
       test.fail();
       expect(account.balance).toBe(100);

@@ -83,12 +83,12 @@ test.describe('Bill Pay', () => {
     test('TC28 - Số dư tài khoản nguồn giảm đúng bằng số tiền thanh toán', async ({
       billPayPage,
       freshAccountId,
-      bankApi,
+      accountsApi,
       accountsOverviewPage,
     }) => {
       await billPayPage.payBill(createPayee({ amount: '10' }), freshAccountId);
 
-      expect(await bankApi.getBalance(freshAccountId)).toBe(90);
+      expect(await accountsApi.getBalance(freshAccountId)).toBe(90);
       await accountsOverviewPage.goto();
       await expect(accountsOverviewPage.balanceCell(freshAccountId)).toHaveText('$90.00');
     });
@@ -118,11 +118,11 @@ test.describe('Bill Pay', () => {
       test(
         `${id} - ${title}`,
         { tag: '@known-bug', annotation: { type: 'bug', description: bug } },
-        async ({ billPayPage, freshAccountId, bankApi }) => {
+        async ({ billPayPage, freshAccountId, accountsApi }) => {
           test.fail();
           await billPayPage.submitPayment(createPayee(payee), freshAccountId);
 
-          expect(await bankApi.getBalance(freshAccountId)).toBe(100);
+          expect(await accountsApi.getBalance(freshAccountId)).toBe(100);
           await expect(billPayPage.resultTitle).toBeHidden();
         },
       );

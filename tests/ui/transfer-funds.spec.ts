@@ -6,7 +6,7 @@ test.describe('Transfer funds', () => {
   test('TC09 - Chuyển tiền thành công', async ({
     transferFundsPage,
     transferAccounts,
-    bankApi,
+    accountsApi,
   }) => {
     await transferFundsPage.goto();
     const { fromAccountId, toAccountId } = transferAccounts;
@@ -22,8 +22,8 @@ test.describe('Transfer funds', () => {
     await expect(transferFundsPage.amountResult).toHaveText('$50.00');
     await expect(transferFundsPage.fromAccountIdResult).toContainText(fromAccountId);
     await expect(transferFundsPage.toAccountIdResult).toContainText(toAccountId);
-    expect(await bankApi.getBalance(toAccountId)).toBe(150);
-    expect(await bankApi.getBalance(fromAccountId)).toBe(50);
+    expect(await accountsApi.getBalance(toAccountId)).toBe(150);
+    expect(await accountsApi.getBalance(fromAccountId)).toBe(50);
   });
 
   test(
@@ -35,22 +35,22 @@ test.describe('Transfer funds', () => {
         description: 'Nhập số âm vẫn chuyển thành công, tiền chạy ngược chiều',
       },
     },
-    async ({ transferFundsPage, transferAccounts, bankApi }) => {
+    async ({ transferFundsPage, transferAccounts, accountsApi }) => {
       test.fail();
       await transferFundsPage.goto();
       const { fromAccountId, toAccountId } = transferAccounts;
 
       await transferFundsPage.submitTransfer('-20', fromAccountId, toAccountId);
 
-      expect(await bankApi.getBalance(toAccountId)).toBe(100);
-      expect(await bankApi.getBalance(fromAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(toAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
 
       await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
       await expect(transferFundsPage.errorMessage).toBeVisible();
     },
   );
 
-  test('TC11 - Bo trong amount', async ({ transferFundsPage, transferAccounts, bankApi }) => {
+  test('TC11 - Bo trong amount', async ({ transferFundsPage, transferAccounts, accountsApi }) => {
     await transferFundsPage.goto();
     const { fromAccountId, toAccountId } = transferAccounts;
 
@@ -59,15 +59,15 @@ test.describe('Transfer funds', () => {
     await expect(transferFundsPage.errorMessage).toBeVisible();
     await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
 
-    expect(await bankApi.getBalance(toAccountId)).toBe(100);
-    expect(await bankApi.getBalance(fromAccountId)).toBe(100);
+    expect(await accountsApi.getBalance(toAccountId)).toBe(100);
+    expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
   });
 
   for (const amount of ['abcd', '12cd']) {
     test(`TC12 - Chuyển tiền với amount là chữ (${amount})`, async ({
       transferFundsPage,
       transferAccounts,
-      bankApi,
+      accountsApi,
     }) => {
       await transferFundsPage.goto();
       const { fromAccountId, toAccountId } = transferAccounts;
@@ -76,8 +76,8 @@ test.describe('Transfer funds', () => {
 
       await expect(transferFundsPage.errorMessage).toBeVisible();
       await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
-      expect(await bankApi.getBalance(toAccountId)).toBe(100);
-      expect(await bankApi.getBalance(fromAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(toAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
     });
   }
 
@@ -90,14 +90,14 @@ test.describe('Transfer funds', () => {
         description: 'Chọn hai tài khoản trùng nhau vẫn chuyển thành công',
       },
     },
-    async ({ transferFundsPage, transferAccounts, bankApi }) => {
+    async ({ transferFundsPage, transferAccounts, accountsApi }) => {
       await transferFundsPage.goto();
       const { fromAccountId } = transferAccounts;
 
       test.fail();
       await transferFundsPage.submitTransfer('20', fromAccountId, fromAccountId);
 
-      expect(await bankApi.getBalance(fromAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
 
       await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
       await expect(transferFundsPage.errorMessage).toBeVisible();
@@ -113,15 +113,15 @@ test.describe('Transfer funds', () => {
         description: 'Chuyển tiền quá số dư nhưng vẫn cho chuyển thành công',
       },
     },
-    async ({ transferFundsPage, transferAccounts, bankApi }) => {
+    async ({ transferFundsPage, transferAccounts, accountsApi }) => {
       await transferFundsPage.goto();
       const { fromAccountId, toAccountId } = transferAccounts;
 
       test.fail();
       await transferFundsPage.submitTransfer('150', fromAccountId, toAccountId);
 
-      expect(await bankApi.getBalance(fromAccountId)).toBe(100);
-      expect(await bankApi.getBalance(toAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
+      expect(await accountsApi.getBalance(toAccountId)).toBe(100);
 
       await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
       await expect(transferFundsPage.errorMessage).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('Transfer funds', () => {
   test('TC15 - Số dư ở bảng Accounts Overview', async ({
     transferFundsPage,
     transferAccounts,
-    bankApi,
+    accountsApi,
     accountsOverviewPage,
   }) => {
     await transferFundsPage.goto();
@@ -139,8 +139,8 @@ test.describe('Transfer funds', () => {
 
     await transferFundsPage.transfer('50', fromAccountId, toAccountId);
 
-    expect(await bankApi.getBalance(fromAccountId)).toBe(50);
-    expect(await bankApi.getBalance(toAccountId)).toBe(150);
+    expect(await accountsApi.getBalance(fromAccountId)).toBe(50);
+    expect(await accountsApi.getBalance(toAccountId)).toBe(150);
 
     await expect(transferFundsPage.transferSuccessTitle).toBeVisible();
 
@@ -189,15 +189,19 @@ test.describe('Transfer funds - user riêng', () => {
           'Chuyển 10.555 vẫn thành công; sau đó API đọc tài khoản trả 500 và các trang tài khoản báo lỗi',
       },
     },
-    async ({ newCustomer, transferFundsPage, bankApi }) => {
-      const { id } = await bankApi.createAccount(newCustomer.customerId, 0, newCustomer.accountId);
+    async ({ newCustomer, transferFundsPage, accountsApi }) => {
+      const { id } = await accountsApi.createAccount(
+        newCustomer.customerId,
+        0,
+        newCustomer.accountId,
+      );
       const toAccountId = String(id);
 
       test.fail();
       await transferFundsPage.goto();
       await transferFundsPage.submitTransfer('10.555', newCustomer.accountId, toAccountId);
 
-      expect(await bankApi.getBalance(newCustomer.accountId)).toBe(415.5);
+      expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(415.5);
       await expect(transferFundsPage.errorMessage).toBeVisible();
     },
   );

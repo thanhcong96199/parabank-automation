@@ -6,7 +6,7 @@ test.describe('API - Transfer', () => {
   test(
     'TC71 - Chuyển tiền thành công',
     { tag: '@smoke' },
-    async ({ request, bankApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
+    async ({ request, accountsApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
       const response = await request.post('services/bank/transfer', {
         params: { fromAccountId, toAccountId, amount: 25 },
         headers: JSON_HEADERS,
@@ -16,14 +16,14 @@ test.describe('API - Transfer', () => {
       expect(await response.text()).toBe(
         `Successfully transferred $25 from account #${fromAccountId} to account #${toAccountId}`,
       );
-      expect(await bankApi.getBalance(fromAccountId)).toBe(75);
-      expect(await bankApi.getBalance(toAccountId)).toBe(125);
+      expect(await accountsApi.getBalance(fromAccountId)).toBe(75);
+      expect(await accountsApi.getBalance(toAccountId)).toBe(125);
     },
   );
 
   test('TC72 - Tài khoản không tồn tại trả 400, không trừ tiền', async ({
     request,
-    bankApi,
+    accountsApi,
     apiAccountPair: { fromAccountId },
   }) => {
     const response = await request.post('services/bank/transfer', {
@@ -35,7 +35,7 @@ test.describe('API - Transfer', () => {
     expect(await response.text()).toBe(
       `Could not find account number ${fromAccountId} and/or 99999999`,
     );
-    expect(await bankApi.getBalance(fromAccountId)).toBe(100);
+    expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
   });
 
   test(
@@ -68,7 +68,7 @@ test.describe('API - Transfer', () => {
           'Lost update: 10 lệnh chuyển song song đều trả 200, tài khoản đích nhận đủ nhưng tài khoản nguồn bị trừ thiếu',
       },
     },
-    async ({ request, bankApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
+    async ({ request, accountsApi, apiAccountPair: { fromAccountId, toAccountId } }) => {
       const transfers = Array.from({ length: 10 }, () =>
         request.post('services/bank/transfer', {
           params: { fromAccountId, toAccountId, amount: 1 },
@@ -78,10 +78,10 @@ test.describe('API - Transfer', () => {
       // Một vài lệnh có thể bị từ chối khi chạy đồng thời → chỉ đếm các lệnh thành công
       const succeeded = (await Promise.all(transfers)).filter((response) => response.ok()).length;
       expect(succeeded).toBeGreaterThan(0);
-      expect(await bankApi.getBalance(toAccountId)).toBe(100 + succeeded);
+      expect(await accountsApi.getBalance(toAccountId)).toBe(100 + succeeded);
 
       test.fail();
-      expect(await bankApi.getBalance(fromAccountId)).toBe(100 - succeeded);
+      expect(await accountsApi.getBalance(fromAccountId)).toBe(100 - succeeded);
     },
   );
 });

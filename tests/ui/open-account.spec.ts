@@ -42,13 +42,13 @@ test.describe('Open New Account', () => {
         description: 'Open New Account vẫn thành công khi tài khoản nguồn không đủ số dư',
       },
     },
-    async ({ openAccountPage, bankApi }) => {
+    async ({ openAccountPage, accountsApi }) => {
       // Arrange: tạo tài khoản rỗng (UI tạo, API rút sạch tiền về tài khoản gốc)
       const sourceAccountId = await openAccountPage.getSelectedFromAccountId();
       const emptyAccountId = await openAccountPage.openAccount('CHECKING', sourceAccountId);
-      const initialBalance = await bankApi.getBalance(emptyAccountId);
-      await bankApi.transfer(emptyAccountId, sourceAccountId, initialBalance);
-      expect(await bankApi.getBalance(emptyAccountId)).toBe(0);
+      const initialBalance = await accountsApi.getBalance(emptyAccountId);
+      await accountsApi.transfer(emptyAccountId, sourceAccountId, initialBalance);
+      expect(await accountsApi.getBalance(emptyAccountId)).toBe(0);
 
       test.fail();
 
@@ -57,7 +57,7 @@ test.describe('Open New Account', () => {
       await openAccountPage.submitOpenAccount('CHECKING', emptyAccountId);
 
       // Assert: không được trừ tiền tài khoản rỗng, không báo mở thành công
-      expect(await bankApi.getBalance(emptyAccountId)).toBe(0);
+      expect(await accountsApi.getBalance(emptyAccountId)).toBe(0);
       await expect(openAccountPage.openedAccountSuccessTitle).toBeHidden();
     },
   );

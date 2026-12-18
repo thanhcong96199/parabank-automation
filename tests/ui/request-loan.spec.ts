@@ -13,20 +13,20 @@ test.describe('Request Loan', () => {
     await requestLoanPage.goto();
   });
 
-  test('TC30 - Bỏ trống Loan Amount', async ({ requestLoanPage, newCustomer, bankApi }) => {
+  test('TC30 - Bỏ trống Loan Amount', async ({ requestLoanPage, newCustomer, accountsApi }) => {
     await requestLoanPage.submitLoan('', '20');
 
     await expect(requestLoanPage.errorTitle).toBeVisible();
     await expect(requestLoanPage.resultTitle).toBeHidden();
-    expect(await bankApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
+    expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
   });
 
-  test('TC31 - Bỏ trống Down Payment', async ({ requestLoanPage, newCustomer, bankApi }) => {
+  test('TC31 - Bỏ trống Down Payment', async ({ requestLoanPage, newCustomer, accountsApi }) => {
     await requestLoanPage.submitLoan('200', '');
 
     await expect(requestLoanPage.errorTitle).toBeVisible();
     await expect(requestLoanPage.resultTitle).toBeHidden();
-    expect(await bankApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
+    expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
   });
 
   test(
@@ -38,11 +38,11 @@ test.describe('Request Loan', () => {
         description: 'Down payment âm vẫn được duyệt, tài khoản nguồn còn được cộng tiền',
       },
     },
-    async ({ requestLoanPage, newCustomer, bankApi }) => {
+    async ({ requestLoanPage, newCustomer, accountsApi }) => {
       test.fail();
       await requestLoanPage.submitLoan('200', '-20');
 
-      expect(await bankApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
+      expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
       await expect(requestLoanPage.loanStatus).toHaveText('Denied');
     },
   );
@@ -50,7 +50,7 @@ test.describe('Request Loan', () => {
   test('TC33 - Down Payment lớn hơn số dư tài khoản nguồn', async ({
     requestLoanPage,
     newCustomer,
-    bankApi,
+    accountsApi,
   }) => {
     await requestLoanPage.submitLoan('1000', '2000');
 
@@ -58,13 +58,13 @@ test.describe('Request Loan', () => {
     await expect(requestLoanPage.deniedMessage).toHaveText(
       'You do not have sufficient funds for the given down payment.',
     );
-    expect(await bankApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
+    expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
   });
 
   test(
     'TC34 - Vay thành công',
     { tag: '@smoke' },
-    async ({ requestLoanPage, newCustomer, bankApi }) => {
+    async ({ requestLoanPage, newCustomer, accountsApi }) => {
       await requestLoanPage.submitLoan('1000', '100');
 
       await expect(requestLoanPage.loanStatus).toHaveText('Approved');
@@ -72,15 +72,15 @@ test.describe('Request Loan', () => {
       await expect(requestLoanPage.newAccountIdLink).toHaveText(/^\d+$/);
 
       const loanAccountId = (await requestLoanPage.newAccountIdLink.textContent())!.trim();
-      expect(await bankApi.getBalance(loanAccountId)).toBe(1000);
-      expect(await bankApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE - 100);
+      expect(await accountsApi.getBalance(loanAccountId)).toBe(1000);
+      expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE - 100);
     },
   );
 
   test('TC48 - Khoản vay quá lớn so với tổng tiền hiện có', async ({
     requestLoanPage,
     newCustomer,
-    bankApi,
+    accountsApi,
   }) => {
     await requestLoanPage.submitLoan('100000', '10');
 
@@ -88,6 +88,6 @@ test.describe('Request Loan', () => {
     await expect(requestLoanPage.deniedMessage).toHaveText(
       'We cannot grant a loan in that amount with your available funds.',
     );
-    expect(await bankApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
+    expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
   });
 });
