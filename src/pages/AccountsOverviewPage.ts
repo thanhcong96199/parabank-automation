@@ -14,6 +14,11 @@ export class AccountsOverviewPage extends BasePage {
   readonly requestLoanLink: Locator;
   readonly menuLinks: Locator;
   readonly accountOverviewTable: Locator;
+  /** Khối lỗi trang hiện khi gọi API danh sách tài khoản thất bại. */
+  readonly errorTitle: Locator;
+  readonly errorMessage: Locator;
+  /** Ô tổng số dư (dòng "Total"). */
+  readonly totalBalanceCell: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -28,6 +33,13 @@ export class AccountsOverviewPage extends BasePage {
     this.requestLoanLink = page.getByRole('link', { name: 'Request Loan' });
     this.menuLinks = page.locator('id=leftPanel').getByRole('link');
     this.accountOverviewTable = page.locator('id=accountTable');
+    this.errorTitle = page.locator('#showError').getByRole('heading', { name: 'Error!' });
+    this.errorMessage = page.locator('#showError .error');
+    this.totalBalanceCell = this.accountOverviewTable
+      .getByRole('row')
+      .filter({ hasText: 'Total' })
+      .getByRole('cell')
+      .nth(1);
   }
 
   /** Link số tài khoản trong bảng Accounts Overview (so khớp chính xác). */

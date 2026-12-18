@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 /**
  * Lớp gốc của mọi Page Object: giữ `page` và mở trang theo `path` (nối với baseURL).
@@ -6,8 +6,12 @@ import { Page } from '@playwright/test';
  */
 export abstract class BasePage {
   protected abstract readonly path: string;
+  /** Link ở footer (có trên mọi trang), mở trang Parasoft trong tab mới (target="_blank"). */
+  readonly parasoftLink: Locator;
 
-  constructor(readonly page: Page) {}
+  constructor(readonly page: Page) {
+    this.parasoftLink = page.getByRole('link', { name: 'www.parasoft.com' });
+  }
 
   async goto() {
     await this.page.goto(this.path);

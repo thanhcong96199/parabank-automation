@@ -43,7 +43,7 @@ export default defineConfig([
       'playwright/valid-expect': 'error', // expect(...) không có hàm kiểm tra
       'playwright/no-focused-test': 'error', // quên xóa test.only
       'playwright/no-wait-for-timeout': 'error', // cấm waitForTimeout (chờ cứng)
-      'playwright/no-skipped-test': 'warn', // nhắc khi có test.skip
+      'playwright/no-skipped-test': ['warn', { allowConditional: true }], // nhắc khi có test.skip vô điều kiện
       'playwright/prefer-web-first-assertions': 'error',
     },
   },
