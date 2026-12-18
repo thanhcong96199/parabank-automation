@@ -16,6 +16,10 @@ test.describe('API - Transfer', () => {
         });
         expect(response.status()).toBe(200);
       }).toPass({ intervals: [100, 200, 400], timeout: 10_000 });
+      await test.info().attach('transfer-response.txt', {
+        body: await response.text(),
+        contentType: 'text/plain',
+      });
 
       expect(await response.text()).toBe(
         `Successfully transferred $25 from account #${fromAccountId} to account #${toAccountId}`,

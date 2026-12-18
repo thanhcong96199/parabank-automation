@@ -11,6 +11,8 @@ export default defineConfig([
     'playwright-report/',
     'blob-report/',
     'playwright/',
+    'allure-results/',
+    'allure-report/',
   ]),
 
   // Quy tắc chung cho JavaScript

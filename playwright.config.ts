@@ -24,8 +24,27 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 1,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  /*
+   * Nhiều reporter cùng lúc:
+   *  - list: in tiến độ ra terminal
+   *  - html: báo cáo có trace/ảnh/video (npm run report)
+   *  - allure: báo cáo có lịch sử, biểu đồ, nhóm theo tag/suite (npm run report:allure)
+   */
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    [
+      'allure-playwright',
+      {
+        resultsDir: 'allure-results',
+        environmentInfo: {
+          BASE_URL: process.env.BASE_URL ?? 'http://localhost:8080/parabank/',
+          Node: process.version,
+          OS: process.platform,
+        },
+      },
+    ],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */

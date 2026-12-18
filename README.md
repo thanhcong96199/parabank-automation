@@ -65,6 +65,22 @@ Các project trong [playwright.config.ts](playwright.config.ts):
 
 Khi test fail, Playwright giữ lại trace, ảnh chụp và video trong `test-results/`. Xem trace bằng `npx playwright show-trace <đường dẫn trace.zip>`.
 
+## Báo cáo
+
+Mỗi lần chạy sinh ra cùng lúc 3 báo cáo:
+
+- **`list`:** tiến độ hiện ngay trên terminal.
+- **HTML** (`npm run report`):
+  - Lọc test theo trạng thái passed / failed / flaky.
+  - Mở trace, ảnh chụp và video của test fail.
+- **Allure** (`npm run report:allure`):
+  - Tổng quan tỉ lệ pass, thông tin môi trường (`BASE_URL`, Node, OS).
+  - Lọc test theo tag, xem các bước (`test.step`) và file đính kèm, ví dụ số dư cuối hành trình ở TC79.
+
+| HTML report                                 | Allure report                                   |
+| ------------------------------------------- | ----------------------------------------------- |
+| ![HTML report](docs/images/html-report.png) | ![Allure report](docs/images/allure-report.png) |
+
 ## Kiểm tra chất lượng code
 
 ```bash

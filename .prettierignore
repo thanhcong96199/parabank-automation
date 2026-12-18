@@ -5,6 +5,8 @@ playwright-report/
 blob-report/
 playwright/.cache/
 playwright/.auth/
+allure-results/
+allure-report/
 
 # File lock do npm quản lý
 package-lock.json

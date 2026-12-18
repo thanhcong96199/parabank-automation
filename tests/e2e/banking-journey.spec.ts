@@ -88,6 +88,18 @@ test.describe('E2E - Hành trình khách hàng mới', () => {
       ).toContainText('$20.00');
     });
 
+    await test.step('Đính kèm số dư và lịch sử giao dịch vào báo cáo', async () => {
+      const snapshot = {
+        mainAccount: await accountsApi.getAccount(mainAccountId),
+        savingsAccount: await accountsApi.getAccount(savingsAccountId),
+        savingsTransactions: await accountsApi.getTransactions(savingsAccountId),
+      };
+      await test.info().attach('accounts-after-journey.json', {
+        body: JSON.stringify(snapshot, null, 2),
+        contentType: 'application/json',
+      });
+    });
+
     await test.step('Accounts Overview hiển thị đúng số dư cuối cùng', async () => {
       await accountsOverviewPage.goto();
       await expect(accountsOverviewPage.balanceCell(mainAccountId)).toHaveText('$365.50');
