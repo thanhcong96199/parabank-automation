@@ -14,6 +14,9 @@ import { BillPayPage } from '../pages/BillPayPage';
 import { RequestLoanPage } from '../pages/RequestLoanPage';
 import { FindTransactionsPage } from '../pages/FindTransactionsPage';
 import { UpdateProfilePage } from '../pages/UpdateProfilePage';
+import { AccountActivityPage } from '../pages/AccountActivityPage';
+import { CustomerLookupPage } from '../pages/CustomerLookupPage';
+import { CustomerCarePage } from '../pages/CustomerCarePage';
 
 export const AUTH_FILE = 'playwright/.auth/user.json';
 /** Username/password của user dùng chung, do auth.setup ghi ra (để test API đăng nhập bằng REST). */
@@ -24,7 +27,6 @@ type TransferAccounts = {
   toAccountId: string;
 };
 
-/** User vừa đăng ký, đang đăng nhập trên `page` của test, kèm id khách hàng và tài khoản mặc định. */
 /** User dùng chung (do auth.setup tạo), đăng nhập qua REST — dành cho test API. */
 export type ApiUser = {
   customerId: string;
@@ -32,6 +34,7 @@ export type ApiUser = {
   defaultAccountId: string;
 };
 
+/** User vừa đăng ký, đang đăng nhập trên `page` của test, kèm id khách hàng và tài khoản mặc định. */
 export type NewCustomer = User & {
   customerId: string;
   accountId: string;
@@ -52,6 +55,9 @@ type Pages = {
   requestLoanPage: RequestLoanPage;
   findTransactionsPage: FindTransactionsPage;
   updateProfilePage: UpdateProfilePage;
+  accountActivityPage: AccountActivityPage;
+  customerLookupPage: CustomerLookupPage;
+  customerCarePage: CustomerCarePage;
   freshAccountId: string;
   newCustomer: NewCustomer;
   apiUser: ApiUser;
@@ -89,6 +95,15 @@ export const test = base.extend<Pages>({
   },
   accountsOverviewPage: async ({ page }, use) => {
     await use(new AccountsOverviewPage(page));
+  },
+  accountActivityPage: async ({ page }, use) => {
+    await use(new AccountActivityPage(page));
+  },
+  customerLookupPage: async ({ page }, use) => {
+    await use(new CustomerLookupPage(page));
+  },
+  customerCarePage: async ({ page }, use) => {
+    await use(new CustomerCarePage(page));
   },
   testUser: async ({ browser, customersApi }, use) => {
     const context = await browser.newContext();
