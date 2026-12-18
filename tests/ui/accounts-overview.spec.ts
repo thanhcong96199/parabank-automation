@@ -1,4 +1,4 @@
-import { expect, test } from '../../src/fixtures';
+import { expect, test } from '@fixtures';
 
 test.describe('Accounts Overview', () => {
   test(

@@ -1,8 +1,7 @@
 import fs from 'fs';
-import { test, expect, CREDENTIALS_FILE } from '../../src/fixtures';
-import { AccountSchema, CustomerSchema } from '../../src/api/schemas';
-
-const JSON_HEADERS = { Accept: 'application/json' };
+import { JSON_HEADERS } from '@api/ApiClient';
+import { test, expect, CREDENTIALS_FILE } from '@fixtures';
+import { AccountSchema, CustomerSchema } from '@api/schemas';
 
 test.describe('API - Customers', () => {
   test('TC59 - Login đúng username/password trả thông tin khách hàng', async ({

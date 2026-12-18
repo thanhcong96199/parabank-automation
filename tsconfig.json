@@ -8,7 +8,15 @@
     "noEmit": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@fixtures": ["./src/fixtures/index.ts"],
+      "@api/*": ["./src/api/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@data/*": ["./src/data/*"],
+      "@flows/*": ["./src/flows/*"],
+      "@utils/*": ["./src/utils/*"]
+    }
   },
   "include": ["tests/**/*.ts", "playwright.config.ts", "src/**/*.ts"]
 }

@@ -1,8 +1,9 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 import { createUser, User } from '../data/UserFactory';
 
-export class RegisterPage {
-  readonly page: Page;
+export class RegisterPage extends BasePage {
+  protected readonly path = 'register.htm';
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
   readonly streetInput: Locator;
@@ -30,7 +31,7 @@ export class RegisterPage {
   readonly successMessage: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.firstNameInput = page.locator('input[name="customer.firstName"]');
     this.lastNameInput = page.locator('input[name="customer.lastName"]');
     this.streetInput = page.locator('input[name="customer.address.street"]');
@@ -57,10 +58,6 @@ export class RegisterPage {
     this.repeatedPasswordError = page.locator('id=repeatedPassword.errors');
 
     this.successMessage = page.getByText('Your account was created successfully');
-  }
-
-  async goto() {
-    await this.page.goto('register.htm');
   }
 
   async register(overrides: Partial<User> = {}) {

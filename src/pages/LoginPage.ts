@@ -1,7 +1,8 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class LoginPage {
-  readonly page: Page;
+export class LoginPage extends BasePage {
+  protected readonly path = 'index.htm';
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginForm: Locator;
@@ -9,16 +10,12 @@ export class LoginPage {
   readonly errorMessage: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.usernameInput = page.locator('input[name="username"]');
     this.passwordInput = page.locator('input[name="password"]');
     this.loginButton = page.getByRole('button', { name: 'Log In' });
     this.errorMessage = page.locator('p.error');
     this.loginForm = page.locator('form[name="login"]');
-  }
-
-  async goto() {
-    await this.page.goto('index.htm');
   }
 
   async login(username: string, password: string) {

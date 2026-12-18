@@ -1,6 +1,7 @@
 import { APIRequestContext, APIResponse } from '@playwright/test';
 
-const JSON_HEADERS = { Accept: 'application/json' };
+/** Không có header này ParaBank trả XML thay vì JSON. */
+export const JSON_HEADERS = { Accept: 'application/json' };
 
 /** "400 Could not find account #1" — mã trạng thái kèm nội dung server trả về, để dễ debug. */
 async function describe(response: APIResponse): Promise<string> {

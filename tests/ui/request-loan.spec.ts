@@ -1,4 +1,4 @@
-import { test, expect } from '../../src/fixtures';
+import { test, expect } from '@fixtures';
 
 /**
  * ParaBank xét duyệt khoản vay theo TỔNG tiền của khách hàng. User dùng chung (storageState)
@@ -39,8 +39,10 @@ test.describe('Request Loan', () => {
       },
     },
     async ({ requestLoanPage, newCustomer, accountsApi }) => {
+      const status = await requestLoanPage.submitLoan('200', '-20');
+      expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(200);
+
       test.fail();
-      await requestLoanPage.submitLoan('200', '-20');
 
       expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(INITIAL_BALANCE);
       await expect(requestLoanPage.loanStatus).toHaveText('Denied');

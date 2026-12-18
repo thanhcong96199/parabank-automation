@@ -1,5 +1,5 @@
-import { test, expect } from '../../src/fixtures';
-import cases from '../../src/data/login-invalid.json';
+import { test, expect } from '@fixtures';
+import cases from '@data/login-invalid.json';
 
 test.describe('Login', () => {
   test.beforeEach(async ({ loginPage }) => {

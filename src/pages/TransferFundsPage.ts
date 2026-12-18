@@ -1,7 +1,8 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class TransferFundsPage {
-  readonly page: Page;
+export class TransferFundsPage extends BasePage {
+  protected readonly path = 'transfer.htm';
   readonly amountInput: Locator;
   readonly fromAccountId: Locator;
   readonly fromAccountOptions: Locator;
@@ -15,7 +16,7 @@ export class TransferFundsPage {
   readonly errorMessage: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.amountInput = page.locator('input[id="amount"]');
     this.fromAccountId = page.locator('id=fromAccountId');
     this.fromAccountOptions = this.fromAccountId.locator('option');
@@ -27,10 +28,6 @@ export class TransferFundsPage {
     this.fromAccountIdResult = page.locator('id=fromAccountIdResult');
     this.toAccountIdResult = page.locator('id=toAccountIdResult');
     this.errorMessage = page.locator('id=showError');
-  }
-
-  async goto() {
-    await this.page.goto('transfer.htm');
   }
 
   fromAccountOption(accountId: string): Locator {

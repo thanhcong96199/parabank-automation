@@ -1,8 +1,8 @@
-import { test, expect, AUTH_FILE } from '../../src/fixtures';
+import { test, expect, AUTH_FILE } from '@fixtures';
 import { Locator } from '@playwright/test';
-import { Transaction } from '../../src/api/schemas';
-import { FindTransactionsPage } from '../../src/pages/FindTransactionsPage';
-import { toParabankDate } from '../../src/utils/date';
+import { Transaction } from '@api/schemas';
+import { FindTransactionsPage } from '@pages/FindTransactionsPage';
+import { toParabankDate } from '@utils/date';
 
 test.use({ storageState: AUTH_FILE });
 

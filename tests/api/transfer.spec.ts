@@ -1,7 +1,6 @@
 import { APIResponse } from '@playwright/test';
-import { test, expect } from '../../src/fixtures';
-
-const JSON_HEADERS = { Accept: 'application/json' };
+import { JSON_HEADERS } from '@api/ApiClient';
+import { test, expect } from '@fixtures';
 
 test.describe('API - Transfer', () => {
   test(

@@ -1,11 +1,12 @@
 import { Locator, Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
 /**
  * Trang Find Transactions. Các hàm tìm kiếm chỉ điền và bấm nút: nhập sai định dạng thì
  * trình duyệt báo lỗi mà không gửi request, nên test tự chờ bằng web-first assertion.
  */
-export class FindTransactionsPage {
-  readonly page: Page;
+export class FindTransactionsPage extends BasePage {
+  protected readonly path = 'findtrans.htm';
   readonly accountSelect: Locator;
   readonly accountOptions: Locator;
   readonly transactionIdInput: Locator;
@@ -28,7 +29,7 @@ export class FindTransactionsPage {
   readonly errorTitle: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.accountSelect = page.locator('id=accountId');
     this.accountOptions = this.accountSelect.locator('option');
     this.transactionIdInput = page.locator('id=transactionId');
@@ -49,10 +50,6 @@ export class FindTransactionsPage {
     this.resultsTitle = page.getByRole('heading', { name: 'Transaction Results' });
     this.resultRows = page.locator('#transactionBody tr');
     this.errorTitle = page.locator('id=errorContainer').getByRole('heading', { name: 'Error!' });
-  }
-
-  async goto() {
-    await this.page.goto('findtrans.htm');
   }
 
   async selectAccount(accountId: string) {

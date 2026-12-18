@@ -1,7 +1,8 @@
 import { Locator, Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class RequestLoanPage {
-  readonly page: Page;
+export class RequestLoanPage extends BasePage {
+  protected readonly path = 'requestloan.htm';
   readonly loanAmountInput: Locator;
   readonly downPaymentInput: Locator;
   readonly fromAccountSelect: Locator;
@@ -16,7 +17,7 @@ export class RequestLoanPage {
   readonly errorTitle: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.loanAmountInput = page.locator('id=amount');
     this.downPaymentInput = page.locator('id=downPayment');
     this.fromAccountSelect = page.locator('id=fromAccountId');
@@ -31,10 +32,6 @@ export class RequestLoanPage {
     this.deniedMessage = page.locator('#loanRequestDenied p.error');
     this.newAccountIdLink = page.locator('id=newAccountId');
     this.errorTitle = page.locator('id=requestLoanError').getByRole('heading', { name: 'Error!' });
-  }
-
-  async goto() {
-    await this.page.goto('requestloan.htm');
   }
 
   /** Gửi yêu cầu vay và chờ server trả lời; KHÔNG giả định được duyệt. */

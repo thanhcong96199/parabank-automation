@@ -1,4 +1,4 @@
-import { test, expect, AUTH_FILE } from '../../src/fixtures';
+import { test, expect, AUTH_FILE } from '@fixtures';
 
 test.use({ storageState: AUTH_FILE });
 
@@ -36,11 +36,14 @@ test.describe('Transfer funds', () => {
       },
     },
     async ({ transferFundsPage, transferAccounts, accountsApi }) => {
-      test.fail();
       await transferFundsPage.goto();
       const { fromAccountId, toAccountId } = transferAccounts;
 
-      await transferFundsPage.submitTransfer('-20', fromAccountId, toAccountId);
+      const status = await transferFundsPage.submitTransfer('-20', fromAccountId, toAccountId);
+
+      expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(200);
+
+      test.fail();
 
       expect(await accountsApi.getBalance(toAccountId)).toBe(100);
       expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
@@ -50,7 +53,11 @@ test.describe('Transfer funds', () => {
     },
   );
 
-  test('TC11 - Bo trong amount', async ({ transferFundsPage, transferAccounts, accountsApi }) => {
+  test('TC11 - Chuyển tiền với amount để trống', async ({
+    transferFundsPage,
+    transferAccounts,
+    accountsApi,
+  }) => {
     await transferFundsPage.goto();
     const { fromAccountId, toAccountId } = transferAccounts;
 
@@ -94,8 +101,11 @@ test.describe('Transfer funds', () => {
       await transferFundsPage.goto();
       const { fromAccountId } = transferAccounts;
 
+      const status = await transferFundsPage.submitTransfer('20', fromAccountId, fromAccountId);
+
+      expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(200);
+
       test.fail();
-      await transferFundsPage.submitTransfer('20', fromAccountId, fromAccountId);
 
       expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
 
@@ -117,8 +127,11 @@ test.describe('Transfer funds', () => {
       await transferFundsPage.goto();
       const { fromAccountId, toAccountId } = transferAccounts;
 
+      const status = await transferFundsPage.submitTransfer('150', fromAccountId, toAccountId);
+
+      expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(200);
+
       test.fail();
-      await transferFundsPage.submitTransfer('150', fromAccountId, toAccountId);
 
       expect(await accountsApi.getBalance(fromAccountId)).toBe(100);
       expect(await accountsApi.getBalance(toAccountId)).toBe(100);
@@ -160,11 +173,14 @@ test.describe('Transfer funds', () => {
       annotation: { type: 'bug', description: 'Chuyển 0 vẫn báo Transfer Complete! $0.00' },
     },
     async ({ transferFundsPage, transferAccounts }) => {
-      test.fail();
       await transferFundsPage.goto();
       const { fromAccountId, toAccountId } = transferAccounts;
 
-      await transferFundsPage.submitTransfer('0', fromAccountId, toAccountId);
+      const status = await transferFundsPage.submitTransfer('0', fromAccountId, toAccountId);
+
+      expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(200);
+
+      test.fail();
 
       await expect(transferFundsPage.errorMessage).toBeVisible();
       await expect(transferFundsPage.transferSuccessTitle).toBeHidden();
@@ -197,9 +213,15 @@ test.describe('Transfer funds - user riêng', () => {
       );
       const toAccountId = String(id);
 
-      test.fail();
       await transferFundsPage.goto();
-      await transferFundsPage.submitTransfer('10.555', newCustomer.accountId, toAccountId);
+      const status = await transferFundsPage.submitTransfer(
+        '10.555',
+        newCustomer.accountId,
+        toAccountId,
+      );
+      expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(200);
+
+      test.fail();
 
       expect(await accountsApi.getBalance(newCustomer.accountId)).toBe(415.5);
       await expect(transferFundsPage.errorMessage).toBeVisible();

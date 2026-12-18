@@ -1,5 +1,5 @@
-import { test, expect, AUTH_FILE } from '../../src/fixtures';
-import { createPayee, Payee } from '../../src/data/PayeeFactory';
+import { test, expect, AUTH_FILE } from '@fixtures';
+import { createPayee, Payee } from '@data/PayeeFactory';
 
 test.use({ storageState: AUTH_FILE });
 
@@ -119,8 +119,12 @@ test.describe('Bill Pay', () => {
         `${id} - ${title}`,
         { tag: '@known-bug', annotation: { type: 'bug', description: bug } },
         async ({ billPayPage, freshAccountId, accountsApi }) => {
+          const status = await billPayPage.submitPayment(createPayee(payee), freshAccountId);
+          expect(status, 'server phải xử lý xong yêu cầu, không phải lỗi do tải song song').toBe(
+            200,
+          );
+
           test.fail();
-          await billPayPage.submitPayment(createPayee(payee), freshAccountId);
 
           expect(await accountsApi.getBalance(freshAccountId)).toBe(100);
           await expect(billPayPage.resultTitle).toBeHidden();

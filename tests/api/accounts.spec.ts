@@ -1,8 +1,7 @@
 import { APIResponse } from '@playwright/test';
-import { test, expect } from '../../src/fixtures';
-import { ACCOUNT_TYPE, AccountSchema } from '../../src/api/schemas';
-
-const JSON_HEADERS = { Accept: 'application/json' };
+import { JSON_HEADERS } from '@api/ApiClient';
+import { test, expect } from '@fixtures';
+import { ACCOUNT_TYPE, AccountSchema } from '@api/schemas';
 
 test.describe('API - Accounts', () => {
   test('TC64 - Lấy thông tin một tài khoản', async ({ request, apiUser }) => {

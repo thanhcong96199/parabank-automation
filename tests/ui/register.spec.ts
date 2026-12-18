@@ -1,4 +1,4 @@
-import { test, expect } from '../../src/fixtures';
+import { test, expect } from '@fixtures';
 
 test.describe('Register', () => {
   test.beforeEach(async ({ registerPage }) => {

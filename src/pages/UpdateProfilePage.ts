@@ -1,4 +1,5 @@
 import { Locator, Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
 export type Profile = {
   firstName: string;
@@ -12,8 +13,8 @@ export type Profile = {
 
 export type RequiredProfileField = Exclude<keyof Profile, 'phone'>;
 
-export class UpdateProfilePage {
-  readonly page: Page;
+export class UpdateProfilePage extends BasePage {
+  protected readonly path = 'updateprofile.htm';
   readonly inputs: Record<keyof Profile, Locator>;
   /** Phone không bắt buộc nên không có lỗi riêng. */
   readonly requiredErrors: Record<RequiredProfileField, Locator>;
@@ -22,7 +23,7 @@ export class UpdateProfilePage {
   readonly errorTitle: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     // id có dấu chấm (customer.firstName) → dùng selector thuộc tính thay vì #id
     const input = (id: string) => page.locator(`[id="customer.${id}"]`);
     this.inputs = {
@@ -55,8 +56,8 @@ export class UpdateProfilePage {
    * Form được JavaScript điền sau khi tải trang. Phải chờ điền xong, nếu không
    * dữ liệu do test gõ vào có thể bị ghi đè bởi dữ liệu cũ từ server.
    */
-  async goto() {
-    await this.page.goto('updateprofile.htm');
+  override async goto() {
+    await super.goto();
     await this.page.waitForFunction(() => {
       const firstName = document.getElementById('customer.firstName') as HTMLInputElement | null;
       return !!firstName && firstName.value !== '';

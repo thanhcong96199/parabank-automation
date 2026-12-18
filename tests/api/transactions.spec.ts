@@ -1,7 +1,7 @@
-import { test, expect } from '../../src/fixtures';
-import { TransactionSchema } from '../../src/api/schemas';
+import { JSON_HEADERS } from '@api/ApiClient';
+import { test, expect } from '@fixtures';
+import { TransactionSchema } from '@api/schemas';
 
-const JSON_HEADERS = { Accept: 'application/json' };
 const AMOUNT = 42;
 
 test.describe('API - Transactions', () => {

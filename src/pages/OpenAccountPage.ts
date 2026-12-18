@@ -1,9 +1,10 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
 export type AccountType = 'CHECKING' | 'SAVINGS';
 
-export class OpenAccountPage {
-  readonly page: Page;
+export class OpenAccountPage extends BasePage {
+  protected readonly path = 'openaccount.htm';
   readonly accountTypeSelect: Locator;
   readonly fromAccountSelect: Locator;
   readonly fromAccountOptions: Locator;
@@ -12,17 +13,13 @@ export class OpenAccountPage {
   readonly newAccountIdLink: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.accountTypeSelect = page.locator('id=type');
     this.fromAccountSelect = page.locator('id=fromAccountId');
     this.fromAccountOptions = this.fromAccountSelect.locator('option');
     this.openNewAccountButton = page.getByRole('button', { name: 'Open New Account' });
     this.openedAccountSuccessTitle = page.getByRole('heading', { name: 'Account Opened!' });
     this.newAccountIdLink = page.locator('id=newAccountId');
-  }
-
-  async goto() {
-    await this.page.goto('openaccount.htm');
   }
 
   /** Option có value đúng bằng số tài khoản (so khớp chính xác, không phải chuỗi con). */

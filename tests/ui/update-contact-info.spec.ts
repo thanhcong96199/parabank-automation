@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
-import { test, expect } from '../../src/fixtures';
-import { RequiredProfileField } from '../../src/pages/UpdateProfilePage';
+import { test, expect } from '@fixtures';
+import { RequiredProfileField } from '@pages/UpdateProfilePage';
 
 /** Test sửa thông tin user → mỗi test đăng ký user riêng, không đụng vào user dùng chung. */
 test.describe('Update Contact Info', () => {

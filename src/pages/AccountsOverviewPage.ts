@@ -1,7 +1,8 @@
 import { Locator, Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class AccountsOverviewPage {
-  readonly page: Page;
+export class AccountsOverviewPage extends BasePage {
+  protected readonly path = 'overview.htm';
   readonly accountsOverviewHeading: Locator;
   readonly logoutLink: Locator;
   readonly openNewAccountLink: Locator;
@@ -15,7 +16,7 @@ export class AccountsOverviewPage {
   readonly accountOverviewTable: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.accountsOverviewHeading = page.getByRole('heading', { name: 'Accounts Overview' });
     this.logoutLink = page.getByRole('link', { name: 'Log Out', exact: true });
     this.openNewAccountLink = page.getByRole('link', { name: 'Open New Account' });
@@ -27,10 +28,6 @@ export class AccountsOverviewPage {
     this.requestLoanLink = page.getByRole('link', { name: 'Request Loan' });
     this.menuLinks = page.locator('id=leftPanel').getByRole('link');
     this.accountOverviewTable = page.locator('id=accountTable');
-  }
-
-  async goto() {
-    await this.page.goto('overview.htm');
   }
 
   /** Link số tài khoản trong bảng Accounts Overview (so khớp chính xác). */

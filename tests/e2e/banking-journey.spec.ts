@@ -1,6 +1,6 @@
-import { test, expect, AUTH_FILE } from '../../src/fixtures';
-import { ACCOUNT_TYPE } from '../../src/api/schemas';
-import { createPayee } from '../../src/data/PayeeFactory';
+import { test, expect, AUTH_FILE } from '@fixtures';
+import { ACCOUNT_TYPE } from '@api/schemas';
+import { createPayee } from '@data/PayeeFactory';
 
 /**
  * Test lai UI + API:

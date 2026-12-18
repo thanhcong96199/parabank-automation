@@ -1,8 +1,9 @@
 import { Locator, Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 import { Payee } from '../data/PayeeFactory';
 
-export class BillPayPage {
-  readonly page: Page;
+export class BillPayPage extends BasePage {
+  protected readonly path = 'billpay.htm';
   readonly inputs: Record<keyof Payee, Locator>;
   /** Lỗi "bắt buộc nhập" của từng trường (kiểm tra ở trình duyệt, không gửi request). */
   readonly requiredErrors: Record<keyof Payee, Locator>;
@@ -20,7 +21,7 @@ export class BillPayPage {
   readonly errorTitle: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     const input = (name: string) => page.locator(`input[name="${name}"]`);
     this.inputs = {
       payeeName: input('payee.name'),
@@ -61,10 +62,6 @@ export class BillPayPage {
     this.resultAmount = result.locator('id=amount');
     this.resultFromAccountId = result.locator('id=fromAccountId');
     this.errorTitle = page.locator('id=billpayError').getByRole('heading', { name: 'Error!' });
-  }
-
-  async goto() {
-    await this.page.goto('billpay.htm');
   }
 
   /** Chỉ điền các trường được truyền vào (kể cả chuỗi rỗng để xóa trắng). */

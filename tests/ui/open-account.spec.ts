@@ -1,5 +1,5 @@
-import { test, expect, AUTH_FILE } from '../../src/fixtures';
-import { AccountType } from '../../src/pages/OpenAccountPage';
+import { test, expect, AUTH_FILE } from '@fixtures';
+import { AccountType } from '@pages/OpenAccountPage';
 
 test.use({ storageState: AUTH_FILE });
 
