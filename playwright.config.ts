@@ -11,6 +11,9 @@ dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+/** Firefox/WebKit chỉ chạy @smoke. Lần chạy hằng đêm trên CI đặt ALL_BROWSERS=1 để chạy toàn bộ. */
+const smokeOnly = process.env.ALL_BROWSERS ? undefined : /@smoke/;
+
 export default defineConfig({
   testDir: './tests',
   /* Run tests in files in parallel */
@@ -32,7 +35,8 @@ export default defineConfig({
    */
   reporter: [
     ['list'],
-    ['html', { open: 'never' }],
+    // Trên CI mỗi shard ghi blob report; job "report" gộp lại thành 1 báo cáo HTML
+    process.env.CI ? ['blob'] : ['html', { open: 'never' }],
     [
       'allure-playwright',
       {
@@ -83,7 +87,7 @@ export default defineConfig({
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
       testIgnore: /api\//,
-      grep: /@smoke/, // chỉ chạy test có @smoke trong tên
+      grep: smokeOnly, // chỉ chạy test @smoke, trừ lần chạy hằng đêm
       dependencies: ['setup'],
     },
 
@@ -91,7 +95,7 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       testIgnore: /api\//,
-      grep: /@smoke/, // chỉ chạy test có @smoke trong tên
+      grep: smokeOnly, // chỉ chạy test @smoke, trừ lần chạy hằng đêm
       dependencies: ['setup'],
     },
 
