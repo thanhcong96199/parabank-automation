@@ -3,6 +3,7 @@ import { BasePage } from './BasePage';
 
 export class RequestLoanPage extends BasePage {
   protected readonly path = 'requestloan.htm';
+  readonly heading: Locator;
   readonly loanAmountInput: Locator;
   readonly downPaymentInput: Locator;
   readonly fromAccountSelect: Locator;
@@ -18,6 +19,7 @@ export class RequestLoanPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.heading = page.getByRole('heading', { name: 'Apply for a Loan' });
     this.loanAmountInput = page.locator('id=amount');
     this.downPaymentInput = page.locator('id=downPayment');
     this.fromAccountSelect = page.locator('id=fromAccountId');
@@ -32,6 +34,11 @@ export class RequestLoanPage extends BasePage {
     this.deniedMessage = page.locator('#loanRequestDenied p.error');
     this.newAccountIdLink = page.locator('id=newAccountId');
     this.errorTitle = page.locator('id=requestLoanError').getByRole('heading', { name: 'Error!' });
+  }
+
+  /** Mở trang và xác nhận đúng là trang Apply for a Loan (ParaBank đôi khi dựng nhầm trang). */
+  async goto() {
+    await this.gotoAndVerify(this.heading);
   }
 
   /** Gửi yêu cầu vay và chờ server trả lời; KHÔNG giả định được duyệt. */

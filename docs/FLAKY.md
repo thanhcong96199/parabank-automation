@@ -97,11 +97,20 @@ Công cụ dùng để điều tra:
 - **Cách sửa:** đếm số lệnh thành công `n`, rồi kiểm tra tài khoản nguồn còn `100 − n` và tài khoản đích có `100 + n`.
 - **Kiểm chứng:** chạy lặp 15 lần đều đúng kỳ vọng.
 
+## 9. TC34 (Request Loan) timeout khi điền form
+
+- **Triệu chứng:** khoảng 1/15 lượt chạy cả bộ, TC34 timeout ở `fill()` ô Loan Amount (trước đó ghi nhầm là
+  "khoản vay không được duyệt").
+- **Điều tra:** ảnh chụp lần fail cho thấy user đã đăng nhập, nhưng mở `requestloan.htm` lại nhận về trang
+  **Transfer Funds**. Cùng lỗi dựng nhầm trang của mục 5, lần này xảy ra ở bước mở trang.
+- **Cách sửa:** `BasePage.gotoAndVerify()` mở trang rồi chờ tiêu đề đặc trưng ("Apply for a Loan"); nếu không
+  thấy thì mở lại, tối đa 3 lần. Đây là bước chuẩn bị nên được phép tự gọi lại; thao tác gửi khoản vay thì không.
+- **Kiểm chứng:** sau khi sửa, chạy cả bộ tương đương 5 lượt với `--retries=0` (3 lượt liên tiếp + 1 lượt
+  `--repeat-each 2`): TC34 không fail lần nào. Trước đó, với retry bật, TC34 là ca flaky duy nhất trong 3 lượt.
+
 ## Còn mở
 
-- **TC34 (Request Loan):** 2 lần trong khoảng 15 lượt chạy cả bộ, trạng thái khoản vay không phải "Approved".
-  - Chạy riêng thì không tái hiện được, kể cả khi có tải.
-  - Nghi cùng nhóm lỗi của mục 2 và 4.
-  - Đang dựa vào `retries: 1` và theo dõi nhãn flaky trong báo cáo.
+- **TC40 (Đăng ký thành công):** 1 lần fail trong khoảng 5 lượt chạy cả bộ không retry. Cùng lỗi của mục 4: đây là
+  thao tác đang được test nên không tự gọi lại; `retries: 1` chạy lại và báo cáo đánh dấu flaky.
 - **TC05 (Open New Account qua UI):** thỉnh thoảng cần chạy lại 1 lần. Mở tài khoản trên giao diện gọi chính
   endpoint `createAccount` của mục 1, nhưng đây là thao tác đang được test nên không tự gọi lại trong test.
