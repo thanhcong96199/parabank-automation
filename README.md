@@ -1,12 +1,15 @@
 # ParaBank Automation
 
+[![Playwright Tests](https://github.com/thanhcong96199/parabank-automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/thanhcong96199/parabank-automation/actions/workflows/playwright.yml)
+
 Dự án tự học automation testing: kiểm thử ứng dụng ngân hàng mẫu [ParaBank](https://parabank.parasoft.com/parabank/index.htm) bằng **Playwright + TypeScript**, gồm cả test giao diện (UI) và test REST API.
 
-- **79 test case**, có ID trong [docs/testcase_parabank.csv](docs/testcase_parabank.csv):
-  - 58 test UI
+- **94 test case**, có ID trong [docs/testcase_parabank.csv](docs/testcase_parabank.csv):
+  - 73 test UI (gồm mock mạng bằng `page.route`, visual, tab mới, giả lập điện thoại)
   - 19 test API
   - 2 test lai UI + API
-- **16 bug** của ParaBank được giữ lại thành test `@known-bug` (xem [Known bugs](#known-bugs)).
+- **17 bug** của ParaBank được giữ lại thành test `@known-bug` (xem [Known bugs](#known-bugs)).
+- Chiến lược test và bảng mức độ bao phủ: [docs/test-strategy.md](docs/test-strategy.md).
 - Nhật ký xử lý flaky test: [docs/FLAKY.md](docs/FLAKY.md). Câu hỏi phỏng vấn: [docs/PHONG-VAN.md](docs/PHONG-VAN.md).
 
 Test chạy trên **ParaBank local qua Docker** thay vì trang public, vì server public chậm, hay lỗi, và dữ liệu bị người khác thay đổi. Muốn chạy trên môi trường khác, đổi `BASE_URL` trong file `.env`.
@@ -63,6 +66,10 @@ Các project trong [playwright.config.ts](playwright.config.ts):
 | `chromium`          | Toàn bộ `tests/ui/**` và `tests/e2e/**`                                            |
 | `firefox`, `webkit` | Chỉ test `@smoke`, đủ kiểm tra tương thích mà vẫn nhanh                            |
 
+Đặt biến `ALL_BROWSERS=1` để Firefox và WebKit cũng chạy toàn bộ (CI dùng cho lần chạy hằng đêm). Test visual (TC84) và
+mobile (TC85) chỉ chạy trên Chromium. Ảnh chuẩn visual nằm trong `tests/ui/visual.spec.ts-snapshots/`; khi giao diện
+đổi có chủ đích, cập nhật bằng `npx playwright test visual --update-snapshots`.
+
 Khi test fail, Playwright giữ lại trace, ảnh chụp và video trong `test-results/`. Xem trace bằng `npx playwright show-trace <đường dẫn trace.zip>`.
 
 ## Báo cáo
@@ -81,6 +88,20 @@ Mỗi lần chạy sinh ra cùng lúc 3 báo cáo:
 | ------------------------------------------- | ----------------------------------------------- |
 | ![HTML report](docs/images/html-report.png) | ![Allure report](docs/images/allure-report.png) |
 
+## CI (GitHub Actions)
+
+Workflow [.github/workflows/playwright.yml](.github/workflows/playwright.yml):
+
+| Job       | Làm gì                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `quality` | Lint, typecheck, kiểm tra format                                                               |
+| `test`    | Chạy ParaBank bằng Docker service container, chia test thành 2 shard chạy song song            |
+| `report`  | Gộp blob report của các shard thành 1 báo cáo HTML, dựng báo cáo Allure, tải lên dạng artifact |
+
+- Chạy khi push / mở pull request vào `main`, chạy tay (`workflow_dispatch`), và mỗi đêm lúc 02:00 giờ Việt Nam
+  trên cả 3 trình duyệt.
+- Muốn chạy trên môi trường khác: đặt repository secret `BASE_URL`.
+
 ## Kiểm tra chất lượng code
 
 ```bash
@@ -93,8 +114,9 @@ npm run format:check       # kiểm tra định dạng Prettier
 
 ```
 src/
-  pages/      Page Object: BasePage + 9 trang (Login, Register, AccountsOverview, OpenAccount,
-              TransferFunds, BillPay, RequestLoan, FindTransactions, UpdateProfile)
+  pages/      Page Object: BasePage + 12 trang (Login, Register, AccountsOverview, AccountActivity,
+              OpenAccount, TransferFunds, BillPay, RequestLoan, FindTransactions, UpdateProfile,
+              CustomerLookup, CustomerCare)
   api/        API client: ApiClient (lớp gốc), CustomersApi, AccountsApi; schemas.ts (zod)
   fixtures/   Custom fixture: page object, API client, user/tài khoản dùng cho test
   flows/      Luồng dùng chung nhiều bước: registerNewUser
@@ -102,13 +124,15 @@ src/
   utils/      Hàm tiện ích: định dạng ngày của ParaBank
 tests/
   auth.setup.ts   Tạo user dùng chung trước khi chạy test
-  ui/             Test giao diện theo chức năng
+  ui/             Test giao diện theo chức năng, mock mạng, visual, tab mới, mobile
   api/            Test REST API
   e2e/            Test lai: chuẩn bị bằng API ↔ kiểm tra trên UI, hành trình khách hàng
 docs/
-  testcase_parabank.csv   Danh sách test case (TC01 → TC79)
+  testcase_parabank.csv   Danh sách test case (TC01 → TC94)
+  test-strategy.md        Chiến lược test, bảng mức độ bao phủ, phần chưa tự động hóa
   FLAKY.md                Các ca flaky đã điều tra và cách xử lý
   PHONG-VAN.md            Câu hỏi phỏng vấn kèm ví dụ từ dự án
+  TONG-KET.md             Tổng kết 3 tuần, phần cần tự đọc lại, kế hoạch học tiếp
   LO-TRINH.md             Lộ trình học 3 tuần
 ```
 
@@ -123,7 +147,7 @@ Import trong test dùng path alias (`@fixtures`, `@pages/...`, `@api/...`), khai
 - **Chuẩn bị bằng API, thao tác và kiểm tra bằng UI.** Dữ liệu tạo qua REST cho nhanh và ổn định. Số dư kiểm tra lại bằng API để chính xác tới từng đồng.
 - **Cô lập dữ liệu ở đơn vị nhỏ nhất mà test kiểm tra:**
   - **User dùng chung (storageState):** cho các test chỉ đọc hoặc chỉ làm việc trên tài khoản riêng của mình.
-    Fixture `transferAccounts` và `freshAccountId` tạo tài khoản mới (100 mỗi tài khoản) cho từng test.
+    Fixture `transferAccounts`, `apiAccountPair` và `freshAccountId` tạo tài khoản mới (100 mỗi tài khoản) cho từng test.
   - **User riêng (`newCustomer`):** cho test thay đổi dữ liệu cấp user (Update Contact Info), test mà kết quả phụ
     thuộc tổng tiền của user (Request Loan), và test có thể làm hỏng dữ liệu user (TC46).
 - **Chạy song song an toàn.** ParaBank lỗi khi chịu tải song song (trùng khóa, hủy giao dịch, trả nhầm trang).
@@ -140,7 +164,7 @@ Import trong test dùng path alias (`@fixtures`, `@pages/...`, `@api/...`), khai
   - Test ghi **hành vi đúng** và được đánh dấu `test.fail()`. Khi ParaBank sửa bug, test chuyển sang fail để nhắc gỡ đánh dấu.
   - `test.fail()` đặt **sau** bước chuẩn bị, và sau khi xác nhận server đã xử lý yêu cầu (200). Nhờ vậy lỗi
     chuẩn bị hay lỗi do tải không làm test "pass" vì sai lý do.
-- **Dữ liệu test:** mọi user đều do test tự tạo bằng faker. Test login dùng `john` / `demo` có sẵn trong ParaBank.
+- **Dữ liệu test:** mọi user đều do test tự tạo bằng faker, không dựa vào user mẫu `john` / `demo` (chỉ dùng trong dữ liệu đăng nhập sai).
 
 ## Known bugs
 
@@ -162,3 +186,4 @@ Import trong test dùng path alias (`@fixtures`, `@pages/...`, `@api/...`), khai
 | TC70 | API `createAccount` với loại tài khoản sai trả 500 thay vì 400                           |
 | TC73 | API `transfer` thiếu `amount` trả 500 thay vì 400                                        |
 | TC77 | Chuyển tiền song song từ cùng một tài khoản: tài khoản nguồn bị trừ thiếu (lost update)  |
+| TC94 | Customer Care: tin nhắn có ký tự tiếng Việt → HTTP 400, trang lỗi lộ stack trace Java    |
